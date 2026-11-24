@@ -289,4 +289,6 @@ export const LABELS = {
   'meneri-rice': m('labels/meneri.jpg'),
   'bael-flower': m('labels/beli-mal.jpg'),
   'kithul-flour': m('labels/kithul-flour.jpg'),
+  ranawara: m('labels/ranawara.jpg'),
+  'finger-millet': m('labels/kurakkan.jpg'),
 }
