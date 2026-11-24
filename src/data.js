@@ -177,6 +177,10 @@ export const fmtPrice = (n) => (n == null ? 'Price on request' : fmt(n))
 // Health benefits shown in the product popup. Keyed by product id.
 const b = (title, points) => ({ title, points })
 export const BENEFITS = {
+  'kithul-jaggery': { infographic: m('benefits/kithul-jaggery.jpg'), subtitle: 'Kithul jaggery, a traditional Sri Lankan sweetener', items: [] },
+  'kithul-flour': { infographic: m('benefits/kithul-flour.jpg'), subtitle: 'Kithul flour, a traditional Sri Lankan starch', items: [] },
+  peanuts: { infographic: m('benefits/peanuts.jpg'), subtitle: 'Peanuts, a nutritious legume', items: [] },
+  'horse-gram': { infographic: m('benefits/horse-gram.jpg'), subtitle: 'Horse gram (kollu), a Sri Lankan village legume', items: [] },
   'finger-millet': {
     infographic: m('benefits/kurakkan.jpg'),
     subtitle: 'Kurakkan, a traditional Sri Lankan grain',
