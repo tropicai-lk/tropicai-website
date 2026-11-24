@@ -3,6 +3,9 @@ import { FAQ } from './faq.js'
 import { productUrl } from './slugs.js'
 import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, fmt, fmtPrice } from './data.js'
 
+// Products whose origin story is told in the kithul process section (video + steps).
+const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
+
 const CART_KEY = 'tropicai_cart_v2'
 const keyOf = (id, vi) => `${id}::${vi}`
 const parseKey = (k) => { const [id, vi] = k.split('::'); return { id, vi: Number(vi) || 0 } }
@@ -232,10 +235,11 @@ function ProductCard({ p, qty, onAdd, onOpen }) {
           <ProductImage p={p} />
         </button>
         <span className="origin-pill">{p.origin}</span>
-        {(BENEFITS[p.id] || LABELS[p.id]) && (
+        {(BENEFITS[p.id] || LABELS[p.id] || PROCESS_ORIGIN.includes(p.id)) && (
           <div className="media-chips">
             {BENEFITS[p.id] && <button className="chip-link benefits-chip" onClick={() => onOpen(p, 'benefits')}>♥ Health benefits</button>}
             {LABELS[p.id] && <button className="chip-link origin-chip" onClick={() => onOpen(p, 'origin')}>🌿 Origin & how to enjoy</button>}
+            {PROCESS_ORIGIN.includes(p.id) && <a className="chip-link origin-chip" href="#process">🌿 Origin & how it's made</a>}
           </div>
         )}
       </div>
@@ -711,6 +715,11 @@ function Modal({ p, section, onClose, onAdd, qty }) {
           </div>
           {productUrl(p.id) && (
             <a className="full-link" href={productUrl(p.id)}>Full details, uses &amp; FAQs →</a>
+          )}
+          {PROCESS_ORIGIN.includes(p.id) && (
+            <div className="jump">
+              <a href="#process" onClick={() => onClose()}>↓ Origin &amp; how it's made</a>
+            </div>
           )}
           {(ben || label) && (
             <div className="jump">

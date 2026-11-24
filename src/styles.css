@@ -723,3 +723,5 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .fz-card:hover .fz-shot { transform: scale(1.04); }
 .bn-fizzy .bn-tiles.t1 { place-items: stretch; }
 .bn-fizzy .bn-tile { border-radius: 22px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }
+
+.chip-link { text-decoration: none; display: inline-flex; align-items: center; }
