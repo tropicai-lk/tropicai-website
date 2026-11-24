@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { FAQ } from './faq.js'
+import { productUrl } from './slugs.js'
 import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, fmt, fmtPrice } from './data.js'
 
 const CART_KEY = 'tropicai_cart_v2'
@@ -73,6 +75,7 @@ function Header({ count, onCart }) {
         <a href="#hampers">Hampers</a>
         <a href="#story">Our Story</a>
         <a href="#process">Process</a>
+        <a href="#faq">FAQ</a>
         <a href="#contact">Contact</a>
       </nav>
       <button className="cart-btn" onClick={onCart} aria-label="Open cart">
@@ -583,6 +586,26 @@ function Gallery() {
   )
 }
 
+function Faq() {
+  return (
+    <section className="faq" id="faq">
+      <div className="section-head">
+        <p className="eyebrow">Questions</p>
+        <h2>Frequently asked questions</h2>
+        <p>Can't find your answer? Message us on WhatsApp at {WHATSAPP_DISPLAY}.</p>
+      </div>
+      <div className="faq-list">
+        {FAQ.map((f, i) => (
+          <details key={f.q} className="faq-item" open={i === 0}>
+            <summary><span>{f.q}</span><b aria-hidden="true">+</b></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function Contact() {
   return (
     <footer className="footer" id="contact">
@@ -611,6 +634,14 @@ function Contact() {
           <a className="review-btn foot" href={REVIEW_URL} target="_blank" rel="noopener noreferrer"><span className="stars" aria-hidden="true">★★★★★</span> Review us on Google</a>
         </div>
       </div>
+      <nav className="foot-products" aria-label="Our products">
+        <h4>Our products</h4>
+        <div>
+          {PRODUCTS.filter((p) => productUrl(p.id)).map((p) => (
+            <a key={p.id} href={productUrl(p.id)}>{p.name}</a>
+          ))}
+        </div>
+      </nav>
       <p className="copy">© {new Date().getFullYear()} Tropicai. Made with care in Sri Lanka.</p>
     </footer>
   )
@@ -679,6 +710,9 @@ function Modal({ p, section, onClose, onAdd, qty }) {
             <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
             <button className="btn primary" onClick={() => onAdd(p.id, vi)}>{v.price == null ? 'Ask about this' : qty ? `Add another (${qty})` : 'Add to cart'}</button>
           </div>
+          {productUrl(p.id) && (
+            <a className="full-link" href={productUrl(p.id)}>Full details, uses &amp; FAQs →</a>
+          )}
           {(ben || label) && (
             <div className="jump">
               {ben && <a href="#benefits-anchor" onClick={(e) => { e.preventDefault(); document.getElementById('benefits-anchor')?.scrollIntoView({ behavior: 'smooth' }) }}>↓ Health benefits</a>}
@@ -879,6 +913,7 @@ export default function App() {
         <Hampers />
         <Story />
         <Process />
+        <Faq />
         <Gallery />
       </main>
       <Contact />

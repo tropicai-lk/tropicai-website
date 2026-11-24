@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { buildProductPages } from './scripts/product-pages.mjs'
 
 const dist = path.resolve('dist')
 const { render, structuredData } = await import(pathToFileURL(path.resolve('dist-ssr/entry-server.js')).href)
@@ -15,3 +16,4 @@ tpl = tpl.replace('</head>', `  <script type="application/ld+json">${ld}</script
 fs.writeFileSync(file, tpl)
 fs.rmSync(path.resolve('dist-ssr'), { recursive: true, force: true })
 console.log(`prerendered ${Math.round(html.length / 1024)} KB of HTML`)
+console.log(`built ${buildProductPages(dist)} product pages and sitemap.xml`)

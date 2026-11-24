@@ -697,3 +697,22 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .review-band span { color: var(--muted); font-size: 14.5px; }
 .review-link { display: block; text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); text-decoration: none; }
 .review-link b { color: var(--brown); }
+
+/* FAQ */
+.faq { max-width: 900px; margin: 0 auto; padding: clamp(60px, 8vw, 100px) clamp(16px, 5vw, 40px); }
+.faq-list { display: grid; gap: 10px; }
+.faq-item { background: #fffaf2; border: 1px solid rgba(176, 122, 52, .2); border-radius: 16px; padding: 0 22px; transition: box-shadow .2s; }
+.faq-item[open] { box-shadow: 0 16px 30px -24px rgba(74, 47, 29, .6); }
+.faq-item summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; font-weight: 700; color: var(--brown); font-size: 16px; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary b { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--paper); color: var(--gold); display: grid; place-items: center; font-size: 18px; transition: transform .2s; }
+.faq-item[open] summary b { transform: rotate(45deg); }
+.faq-item p { margin: 0 0 18px; color: #5d4a3a; font-size: 15px; line-height: 1.65; }
+/* product page links */
+.full-link { display: inline-block; margin-top: 18px; font-weight: 700; color: var(--gold); text-decoration: none; border-bottom: 1.5px solid currentColor; }
+.full-link:hover { color: var(--brown); }
+.foot-products { border-top: 1px solid rgba(255,255,255,.1); margin-top: 30px; padding-top: 24px; }
+.foot-products h4 { margin-bottom: 10px; }
+.foot-products div { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.foot-products a { color: #cdb99c; text-decoration: none; font-size: 14px; }
+.foot-products a:hover { color: var(--cream); text-decoration: underline; }
