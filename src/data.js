@@ -163,7 +163,7 @@ export const PEANUTS = [
   },
   {
     id: 'peanuts-salted', name: 'Classic Salted Peanuts', short: 'Classic Salted', emoji: '🧂', taste: 'Savoury',
-    variants: [{ label: 'jar', price: 550 }], image: pn('salted.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    variants: [{ label: 'jar', price: 550 }], image: pn('jar-classic.jpg'), category: 'peanuts', origin: 'Thanamalwila',
     blurb: 'Simply roasted and lightly salted. The timeless crunchy snack.',
     tags: ['Savoury', 'Roasted peanuts'],
   },
