@@ -716,3 +716,10 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .foot-products div { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .foot-products a { color: #cdb99c; text-decoration: none; font-size: 14px; }
 .foot-products a:hover { color: var(--cream); text-decoration: underline; }
+
+/* refined soda shots */
+.fz-img { aspect-ratio: 520 / 896; background: #0c0809; }
+.fz-shot { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.fz-card:hover .fz-shot { transform: scale(1.04); }
+.bn-fizzy .bn-tiles.t1 { place-items: stretch; }
+.bn-fizzy .bn-tile { border-radius: 22px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); }

@@ -103,7 +103,7 @@ function useSlides() {
         key: 'fizzy', kind: 'fizzy', label: 'Fizzy drinks', href: '#fizzy', cta: 'Explore the Fizzy Corner',
         kicker: 'The Fizzy Corner', title: 'Ginger bug sodas',
         tagline: 'Pineapple, mango, pomegranate, sweet orange and watermelon. Naturally sparkling, no sugar added, sweetened with bee honey.',
-        tiles: ['mango', 'pomegranate', 'watermelon', 'sweet-orange'].map((f) => ({ src: `./media/fizzy/bottle-${f}.jpg` })),
+        tiles: [{ src: './media/fizzy/banner-fizzy.jpg' }],
       },
       {
         key: 'peanuts', kind: 'peanuts', label: 'Peanuts', href: '#peanuts', cta: 'Shop the peanuts',
@@ -409,8 +409,7 @@ function FizzyCard({ p, qty, onAdd, onOpen }) {
   return (
     <article className="fz-card" style={{ '--accent': p.accent }}>
       <button className="fz-img" onClick={() => onOpen(p)} aria-label={`View ${p.name}`}>
-        <img className="fz-fruit" src={p.fruit} alt={p.short} loading="lazy" />
-        <img className="fz-bottle" src={p.image} alt={`Tropicai ${p.name} bottle`} loading="lazy" />
+        <img className="fz-shot" src={p.shot} alt={`Tropicai ${p.name}, naturally sparkling ginger bug soda`} loading="lazy" />
       </button>
       <div className="fz-body">
         <p className="fz-kicker">Ginger bug soda</p>
