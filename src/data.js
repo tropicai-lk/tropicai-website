@@ -140,33 +140,45 @@ export const DRINKS = [
   },
 ]
 
-// Assorted flavoured peanuts, 50g packs.
+// Assorted flavoured peanuts, in jars.
 const pn = (x) => `./media/peanuts/${x}`
 export const PEANUTS = [
   {
     id: 'peanuts-chocolate', name: 'Chocolate Peanuts', short: 'Chocolate', emoji: '🍫', taste: 'Sweet',
-    variants: [{ label: '50g', price: 300 }], image: pn('chocolate.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    variants: [{ label: 'jar', price: 550 }], image: pn('jar-chocolate.jpg'), category: 'peanuts', origin: 'Thanamalwila',
     blurb: 'Roasted Thanamalwila peanuts coated in rich chocolate. A sweet treat for kids and grown ups alike.',
     tags: ['Sweet', 'Roasted peanuts'],
   },
   {
     id: 'peanuts-kithul', name: 'Kithul Peanuts', short: 'Kithul', emoji: '🍯', taste: 'Sweet',
-    variants: [{ label: '50g', price: 300 }], image: pn('kithul.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    variants: [{ label: 'jar', price: 550 }], image: pn('jar-kithul.jpg'), category: 'peanuts', origin: 'Thanamalwila',
     blurb: 'Glazed with our own Lakshapana kithul treacle for a smoky, caramel crunch.',
     tags: ['Sweet', 'Kithul glazed'],
   },
   {
+    id: 'peanuts-classic', name: 'Classic Roasted Peanuts', short: 'Classic', emoji: '🥜', taste: 'Plain',
+    variants: [{ label: 'jar', price: 550 }], image: pn('jar-classic.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    blurb: 'Simply roasted, nothing else. Pure Thanamalwila peanut flavour for purists.',
+    tags: ['Unflavoured', 'Roasted peanuts'],
+  },
+  {
     id: 'peanuts-salted', name: 'Classic Salted Peanuts', short: 'Classic Salted', emoji: '🧂', taste: 'Savoury',
-    variants: [{ label: '50g', price: 300 }], image: pn('salted.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    variants: [{ label: 'jar', price: 550 }], image: pn('salted.jpg'), category: 'peanuts', origin: 'Thanamalwila',
     blurb: 'Simply roasted and lightly salted. The timeless crunchy snack.',
     tags: ['Savoury', 'Roasted peanuts'],
   },
   {
     id: 'peanuts-spicy', name: 'Spicy Peanuts', short: 'Spicy', sinhala: 'දැවෙන', emoji: '🌶️', taste: 'Savoury',
-    variants: [{ label: '50g', price: 300 }], image: pn('spicy.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    variants: [{ label: 'jar', price: 550 }], image: pn('jar-spicy.jpg'), category: 'peanuts', origin: 'Thanamalwila',
     blurb: 'Tossed in Sri Lankan chilli spices. Hot, crunchy and seriously addictive.',
     tags: ['Savoury', 'Chilli spiced'],
   },
+]
+
+// Coming soon in the peanut range (shown, not yet orderable).
+export const PEANUT_SOON = [
+  { name: 'Peanut Butter', emoji: '🥜', blurb: 'Made from our own roasted Thanamalwila peanuts.' },
+  { name: 'Chocolate Peanut Spread', emoji: '🍫', blurb: 'A peanut butter based chocolate spread.' },
 ]
 
 export const ALL_ITEMS = [...PRODUCTS, ...MORE_PRODUCTS, ...PEANUTS, ...DRINKS]
