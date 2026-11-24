@@ -177,6 +177,39 @@ export const fmtPrice = (n) => (n == null ? 'Price on request' : fmt(n))
 // Health benefits shown in the product popup. Keyed by product id.
 const b = (title, points) => ({ title, points })
 export const BENEFITS = {
+  'finger-millet': {
+    subtitle: 'Kurakkan, a traditional Sri Lankan grain',
+    items: [
+      b('Naturally rich in calcium', ['One of the richest plant sources of calcium', 'Part of a diet for strong bones and teeth']),
+      b('A source of iron', ['Contains plant iron', 'A traditional energy giving food']),
+      b('High in fibre', ['Fibre supports healthy digestion', 'Filling and satisfying']),
+      b('Steady energy', ['A whole grain that releases energy slowly']),
+      b('Naturally gluten free', ['A millet, not wheat']),
+      b('Whole grain goodness', ['Minimally processed', 'Sun dried the traditional way']),
+    ],
+  },
+  'mung-beans': {
+    subtitle: 'Mung ata, a traditional Sri Lankan legume',
+    items: [
+      b('Nutrient dense', ['Rich in plant protein and fibre', 'A source of folate, magnesium and manganese']),
+      b('Heart friendly choice', ['Naturally low in fat', 'Fits well in a balanced, heart friendly diet']),
+      b('Steady energy', ['Protein and fibre release energy slowly']),
+      b('Digestive wellness', ['Fibre supports healthy digestion']),
+      b('Keeps you satisfied', ['Protein and fibre help you feel full']),
+      b('Easy to enjoy', ['Mung ata kiribath, curries, sprouts and kavum']),
+    ],
+  },
+  'beli-pieces': {
+    subtitle: 'Dried bael fruit (Aegle marmelos), a traditional Sri Lankan drink',
+    items: [
+      b('Traditional stomach soother', ['Traditionally taken to settle the stomach', 'A long time after meal favourite']),
+      b('Valued in Ayurveda', ['Used in traditional Ayurvedic practice for generations']),
+      b('Natural goodness', ['Bael fruit naturally contains vitamin C and minerals']),
+      b('Naturally caffeine free', ['Enjoy any time of day, hot or chilled']),
+      b('Cooling drink', ["Considered a 'cooling' drink in Sri Lankan tradition"]),
+      b('Nothing added', ['Sun dried slices, no sugar or preservatives']),
+    ],
+  },
   'meneri-rice': {
     subtitle: 'Little millet, a traditional Sri Lankan superfood',
     infographic: m('benefits/meneri.jpg'),

@@ -494,7 +494,7 @@ function Story() {
     <section className="story2" id="story">
       <div className="st-head">
         <p className="eyebrow">Our story</p>
-        <h2>Food tastes better when you know <em>who made it.</em></h2>
+        <h2>Food tastes better when you know <em>who grew it.</em></h2>
       </div>
 
       <div className="st-why">
