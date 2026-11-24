@@ -178,6 +178,7 @@ export const fmtPrice = (n) => (n == null ? 'Price on request' : fmt(n))
 const b = (title, points) => ({ title, points })
 export const BENEFITS = {
   'finger-millet': {
+    infographic: m('benefits/kurakkan.jpg'),
     subtitle: 'Kurakkan, a traditional Sri Lankan grain',
     items: [
       b('Naturally rich in calcium', ['One of the richest plant sources of calcium', 'Part of a diet for strong bones and teeth']),
@@ -189,6 +190,7 @@ export const BENEFITS = {
     ],
   },
   'mung-beans': {
+    infographic: m('benefits/mung-beans.jpg'),
     subtitle: 'Mung ata, a traditional Sri Lankan legume',
     items: [
       b('Nutrient dense', ['Rich in plant protein and fibre', 'A source of folate, magnesium and manganese']),
@@ -200,6 +202,7 @@ export const BENEFITS = {
     ],
   },
   'beli-pieces': {
+    infographic: m('benefits/beli-pieces.jpg'),
     subtitle: 'Dried bael fruit (Aegle marmelos), a traditional Sri Lankan drink',
     items: [
       b('Traditional stomach soother', ['Traditionally taken to settle the stomach', 'A long time after meal favourite']),

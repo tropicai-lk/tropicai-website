@@ -670,15 +670,10 @@ function Benefits({ data, onZoom }) {
   return (
     <section className="benefits-wrap">
       <p className="eyebrow">Health benefits</p>
-      <p className="benefits-sub">{data.subtitle}</p>
-      <BenefitList items={data.items} />
-      {data.uses && (
-        <>
-          <p className="eyebrow" style={{ marginTop: 24 }}>How to enjoy it</p>
-          <BenefitList items={data.uses} />
-        </>
-      )}
-      <p className="disclaimer">Based on traditional Sri Lankan use. Not a substitute for medical advice; consult a health professional for personalised guidance.</p>
+      <button className="infographic" onClick={() => onZoom(data.infographic)} aria-label="Enlarge health benefits">
+        <img src={data.infographic} alt={`Health benefits: ${data.subtitle}`} loading="lazy" />
+        <span>⤢ Tap to view full size</span>
+      </button>
     </section>
   )
 }
@@ -713,9 +708,6 @@ function Modal({ p, section, onClose, onAdd, qty }) {
             <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
             <button className="btn primary" onClick={() => onAdd(p.id, vi)}>{v.price == null ? 'Ask about this' : qty ? `Add another (${qty})` : 'Add to cart'}</button>
           </div>
-          {productUrl(p.id) && (
-            <a className="full-link" href={productUrl(p.id)}>Full details, uses &amp; FAQs →</a>
-          )}
           {PROCESS_ORIGIN.includes(p.id) && (
             <div className="jump">
               <a href="#process" onClick={() => onClose()}>↓ Origin &amp; how it's made</a>
