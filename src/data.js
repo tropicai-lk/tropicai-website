@@ -175,13 +175,23 @@ export const PEANUTS = [
   },
 ]
 
-// Coming soon in the peanut range (shown, not yet orderable).
-export const PEANUT_SOON = [
-  { name: 'Peanut Butter', emoji: '🥜', blurb: 'Made from our own roasted Thanamalwila peanuts.' },
-  { name: 'Chocolate Peanut Spread', emoji: '🍫', blurb: 'A peanut butter based chocolate spread.' },
+// Peanut spreads, 250g jars. No sugar added, sweetened with bee honey.
+export const SPREADS = [
+  {
+    id: 'peanut-butter', name: 'Peanut Butter', short: 'Peanut Butter', emoji: '🥜', taste: 'Spread',
+    variants: [{ label: '250g jar', price: 1050 }], image: pn('jar-peanut-butter.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    blurb: 'Our own roasted Thanamalwila peanuts with a touch of bee honey. No sugar added. Spread it on toast, roti or apples.',
+    tags: ['No sugar added', 'Sweetened with bee honey'],
+  },
+  {
+    id: 'peanut-choc-spread', name: 'Peanut Chocolate Spread', short: 'Chocolate Spread', emoji: '🍫', taste: 'Spread',
+    variants: [{ label: '250g jar', price: 1250 }], image: pn('jar-choc-spread.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    blurb: 'Roasted peanuts, cocoa and bee honey, blended smooth. No sugar added. Perfect on pancakes, bread and fruit.',
+    tags: ['No sugar added', 'Sweetened with bee honey'],
+  },
 ]
 
-export const ALL_ITEMS = [...PRODUCTS, ...MORE_PRODUCTS, ...PEANUTS, ...DRINKS]
+export const ALL_ITEMS = [...PRODUCTS, ...MORE_PRODUCTS, ...PEANUTS, ...SPREADS, ...DRINKS]
 
 export const fmt = (n) => 'Rs ' + n.toLocaleString('en-LK')
 export const fmtPrice = (n) => (n == null ? 'Price on request' : fmt(n))

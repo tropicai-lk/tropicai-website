@@ -740,3 +740,11 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .bn-peanuts .bn-tile { border-radius: 22px; }
 .pn-body .card-foot { flex-wrap: wrap; row-gap: 10px; }
 .pn-body .price { white-space: nowrap; }
+
+/* peanut spreads */
+.pn-taste.spread { background: #ffd98a; color: #4a2810; }
+.pn-spreads-head { text-align: center; margin: 44px 0 18px; }
+.pn-spreads-head h3 { color: #fff7ea; font-size: clamp(28px, 3vw, 38px); }
+.pn-spreads-head p { margin: 6px 0 0; color: #f3dcc0; font-size: 14.5px; }
+.pn-spreads { grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; }
+@media (max-width: 560px) { .pn-spreads { grid-template-columns: 1fr; } }

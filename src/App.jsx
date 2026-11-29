@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FAQ } from './faq.js'
 import { productUrl } from './slugs.js'
-import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, PEANUT_SOON, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, fmt, fmtPrice } from './data.js'
+import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, fmt, fmtPrice } from './data.js'
 
 // Products whose origin story is told in the kithul process section (video + steps).
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
@@ -111,7 +111,7 @@ function useSlides() {
       {
         key: 'peanuts', kind: 'peanuts', label: 'Peanuts', href: '#peanuts', cta: 'Shop the peanuts',
         kicker: 'Snack time', title: 'Flavoured peanuts',
-        tagline: 'Classic, Classic Salted, Chocolate, Kithul and Spicy. Real Thanamalwila peanuts, roasted and tossed in flavour. Peanut butter coming soon.',
+        tagline: 'Classic, Classic Salted, Chocolate, Kithul and Spicy. Real Thanamalwila peanuts, roasted and tossed in flavour. Plus peanut butter and chocolate peanut spread.',
         tiles: [{ src: './media/peanuts/banner-peanuts.jpg' }],
       },
       {
@@ -365,20 +365,18 @@ function Peanuts({ cart, add, open }) {
       <div className="pn-inner">
         <div className="section-head">
           <p className="eyebrow">Snack time</p>
-          <h2>Roasted peanuts, five ways</h2>
-          <p>Real Thanamalwila peanuts, roasted and tossed in your favourite flavour. Every flavour comes in a jar for {fmt(550)}.</p>
+          <h2>Roasted peanuts and spreads</h2>
+          <p>Real Thanamalwila peanuts, roasted and tossed in your favourite flavour. Five flavours at {fmt(550)} a jar, plus two spreads made from the same peanuts.</p>
         </div>
         <div className="pn-grid">
           {PEANUTS.map((p) => <PeanutCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
         </div>
-        <div className="pn-soon">
-          {PEANUT_SOON.map((x) => (
-            <div key={x.name} className="pn-soon-card">
-              <span className="pn-soon-emoji" aria-hidden="true">{x.emoji}</span>
-              <div><strong>{x.name}</strong><small>{x.blurb}</small></div>
-              <em>Coming soon</em>
-            </div>
-          ))}
+        <div className="pn-spreads-head">
+          <h3>Peanut spreads</h3>
+          <p>250g jars · No sugar added · Sweetened with bee honey</p>
+        </div>
+        <div className="pn-grid pn-spreads">
+          {SPREADS.map((p) => <PeanutCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
         </div>
         <p className="pn-note">🥜 Mix and match: pick a few flavours and we'll pack them together for your order.</p>
       </div>

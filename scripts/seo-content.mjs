@@ -151,7 +151,7 @@ export const SEO = {
     origin: 'Grown on our own land and by farmers we know personally in Thanamalwila, then sun dried.',
     uses: ['Dry roast for a crunchy snack', 'Boil with salt, the Sri Lankan way', 'Blend into homemade peanut butter', 'Add to curries and sweets'],
     good: ['Farm fresh and raw', 'A natural source of plant protein'],
-    faqs: [['Do you sell flavoured peanuts too?', 'Yes. Our roasted peanuts come in jars in Classic, Classic Salted, Chocolate, Kithul and Spicy. Peanut butter and a chocolate peanut spread are coming soon.']],
+    faqs: [['Do you sell flavoured peanuts too?', 'Yes. Our roasted peanuts come in jars in Classic, Classic Salted, Chocolate, Kithul and Spicy. We also make peanut butter and a peanut chocolate spread in 250g jars, with no sugar added and sweetened with bee honey.']],
   },
   'mung-beans': {
     h1: 'Green Mung Beans',
