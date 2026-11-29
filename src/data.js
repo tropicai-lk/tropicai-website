@@ -162,12 +162,6 @@ export const PEANUTS = [
     tags: ['Unflavoured', 'Roasted peanuts'],
   },
   {
-    id: 'peanuts-salted', name: 'Classic Salted Peanuts', short: 'Classic Salted', emoji: '🧂', taste: 'Savoury',
-    variants: [{ label: 'jar', price: 550 }], image: pn('jar-classic.jpg'), category: 'peanuts', origin: 'Thanamalwila',
-    blurb: 'Simply roasted and lightly salted. The timeless crunchy snack.',
-    tags: ['Savoury', 'Roasted peanuts'],
-  },
-  {
     id: 'peanuts-spicy', name: 'Spicy Peanuts', short: 'Spicy', sinhala: 'දැවෙන', emoji: '🌶️', taste: 'Savoury',
     variants: [{ label: 'jar', price: 550 }], image: pn('jar-spicy.jpg'), category: 'peanuts', origin: 'Thanamalwila',
     blurb: 'Tossed in Sri Lankan chilli spices. Hot, crunchy and seriously addictive.',
