@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FAQ } from './faq.js'
+import { FAQ_GROUPS } from './faq.js'
 import { productUrl } from './slugs.js'
 import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, fmt, fmtPrice } from './data.js'
 
@@ -597,20 +597,42 @@ function Gallery() {
 }
 
 function Faq() {
+  const [tab, setTab] = useState(FAQ_GROUPS[0].id)
+  const group = FAQ_GROUPS.find((g) => g.id === tab)
   return (
     <section className="faq" id="faq">
       <div className="section-head">
         <p className="eyebrow">Questions</p>
         <h2>Frequently asked questions</h2>
-        <p>Can't find your answer? Message us on WhatsApp at {WHATSAPP_DISPLAY}.</p>
       </div>
-      <div className="faq-list">
-        {FAQ.map((f, i) => (
-          <details key={f.q} className="faq-item" open={i === 0}>
-            <summary><span>{f.q}</span><b aria-hidden="true">+</b></summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
+      <div className="faq-layout">
+        <aside className="faq-side">
+          <div className="faq-tabs" role="tablist">
+            {FAQ_GROUPS.map((g) => (
+              <button key={g.id} role="tab" aria-selected={tab === g.id} className={tab === g.id ? 'on' : ''} onClick={() => setTab(g.id)}>
+                {g.label}<span>{g.items.length}</span>
+              </button>
+            ))}
+          </div>
+          <div className="faq-ask">
+            <strong>Still have a question?</strong>
+            <span>Message us and we will help.</span>
+            <a className="btn wa" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer"><WaIcon /> Ask on WhatsApp</a>
+          </div>
+        </aside>
+        <div className="faq-list" role="tabpanel">
+          {/* every answer stays in the page HTML for search engines; inactive groups are hidden */}
+          {FAQ_GROUPS.map((g) => (
+            <div key={g.id} hidden={g.id !== tab}>
+              {g.items.map((f, i) => (
+                <details key={f.q} className="faq-item" open={i === 0}>
+                  <summary><span>{f.q}</span><b aria-hidden="true">+</b></summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )

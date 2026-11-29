@@ -748,3 +748,29 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .pn-spreads-head p { margin: 6px 0 0; color: #f3dcc0; font-size: 14.5px; }
 .pn-spreads { grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; }
 @media (max-width: 560px) { .pn-spreads { grid-template-columns: 1fr; } }
+
+/* FAQ v2: tabs */
+.faq { max-width: 1180px; }
+.faq-layout { display: grid; grid-template-columns: 300px 1fr; gap: 32px; align-items: start; }
+.faq-side { position: sticky; top: 96px; display: grid; gap: 18px; }
+.faq-tabs { display: grid; gap: 6px; }
+.faq-tabs button { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; border: 1.5px solid rgba(74, 47, 29, .15); background: #fffaf2; color: var(--brown); border-radius: 14px; padding: 13px 16px; font-weight: 700; font-size: 15px; }
+.faq-tabs button span { font-size: 12px; background: var(--paper); color: var(--muted); border-radius: 999px; padding: 2px 9px; }
+.faq-tabs button.on { background: var(--brown); border-color: var(--brown); color: var(--cream); }
+.faq-tabs button.on span { background: var(--gold); color: #fff; }
+.faq-ask { display: grid; gap: 4px; padding: 18px; border-radius: 16px; background: linear-gradient(135deg, #f1f5e8, #e6eed8); border: 1px solid rgba(31, 77, 34, .18); }
+.faq-ask strong { font-family: var(--serif); font-size: 21px; color: #1f4d22; }
+.faq-ask span { font-size: 13.5px; color: #4b5d45; margin-bottom: 8px; }
+.faq-ask .btn { padding: 11px 16px; font-size: 14px; }
+@media (max-width: 900px) {
+  .faq-layout { grid-template-columns: 1fr; }
+  .faq-side { position: static; }
+  .faq-tabs { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 4px; scrollbar-width: none; }
+  .faq-tabs button { flex-shrink: 0; padding: 10px 14px; font-size: 14px; }
+  .faq-ask { order: 2; }
+}
+@media (max-width: 900px) {
+  .faq-layout { display: flex; flex-direction: column; gap: 16px; }
+  .faq-side { display: contents; }
+  .faq-tabs { order: 0; } .faq-list { order: 1; } .faq-ask { order: 2; }
+}
