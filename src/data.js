@@ -152,25 +152,25 @@ const pn = (x) => `./media/peanuts/${x}`
 export const PEANUTS = [
   {
     id: 'peanuts-chocolate', name: 'Chocolate Peanuts', short: 'Chocolate', emoji: '🍫', taste: 'Sweet',
-    variants: [{ label: 'jar', price: 550 }], image: pn('jar-chocolate.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    variants: [{ label: '100g jar', price: 550 }], image: pn('jar-chocolate.jpg'), category: 'peanuts', origin: 'Thanamalwila',
     blurb: 'Roasted Thanamalwila peanuts coated in rich chocolate. A sweet treat for kids and grown ups alike.',
     tags: ['Sweet', 'Roasted peanuts'],
   },
   {
     id: 'peanuts-kithul', name: 'Kithul Peanuts', short: 'Kithul', emoji: '🍯', taste: 'Sweet',
-    variants: [{ label: 'jar', price: 550 }], image: pn('jar-kithul.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    variants: [{ label: '100g jar', price: 550 }], image: pn('jar-kithul.jpg'), category: 'peanuts', origin: 'Thanamalwila',
     blurb: 'Glazed with our own Lakshapana kithul treacle for a smoky, caramel crunch.',
     tags: ['Sweet', 'Kithul glazed'],
   },
   {
     id: 'peanuts-classic', name: 'Classic Roasted Peanuts', short: 'Classic', emoji: '🥜', taste: 'Plain',
-    variants: [{ label: 'jar', price: 550 }], image: pn('jar-classic.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    variants: [{ label: '100g jar', price: 550 }], image: pn('jar-classic.jpg'), category: 'peanuts', origin: 'Thanamalwila',
     blurb: 'Simply roasted, nothing else. Pure Thanamalwila peanut flavour for purists.',
     tags: ['Unflavoured', 'Roasted peanuts'],
   },
   {
     id: 'peanuts-spicy', name: 'Spicy Peanuts', short: 'Spicy', sinhala: 'දැවෙන', emoji: '🌶️', taste: 'Savoury',
-    variants: [{ label: 'jar', price: 550 }], image: pn('jar-spicy.jpg'), category: 'peanuts', origin: 'Thanamalwila',
+    variants: [{ label: '100g jar', price: 550 }], image: pn('jar-spicy.jpg'), category: 'peanuts', origin: 'Thanamalwila',
     blurb: 'Tossed in Sri Lankan chilli spices. Hot, crunchy and seriously addictive.',
     tags: ['Savoury', 'Chilli spiced'],
   },

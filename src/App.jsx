@@ -366,7 +366,7 @@ function Peanuts({ cart, add, open }) {
         <div className="section-head">
           <p className="eyebrow">Snack time</p>
           <h2>Roasted peanuts and spreads</h2>
-          <p>Real Thanamalwila peanuts, roasted and tossed in your favourite flavour. Four flavours at {fmt(550)} a jar, plus two spreads made from the same peanuts.</p>
+          <p>Real Thanamalwila peanuts, roasted and tossed in your favourite flavour. Four flavours at {fmt(550)} a 100g jar, plus two spreads made from the same peanuts.</p>
         </div>
         <div className="pn-grid">
           {PEANUTS.map((p) => <PeanutCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
