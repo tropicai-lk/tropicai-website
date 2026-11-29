@@ -774,3 +774,6 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
   .faq-side { display: contents; }
   .faq-tabs { order: 0; } .faq-list { order: 1; } .faq-ask { order: 2; }
 }
+.fz-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 980px; margin: 0 auto; }
+@media (max-width: 760px) { .fz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .fz-grid { grid-template-columns: 1fr; } }

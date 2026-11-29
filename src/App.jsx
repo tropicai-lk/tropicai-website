@@ -105,7 +105,7 @@ function useSlides() {
       {
         key: 'fizzy', kind: 'fizzy', label: 'Fizzy drinks', href: '#fizzy', cta: 'Explore the Fizzy Corner',
         kicker: 'The Fizzy Corner', title: 'Ginger bug sodas',
-        tagline: 'Pineapple, mango, pomegranate, sweet orange and watermelon. Naturally sparkling, no sugar added, sweetened with bee honey.',
+        tagline: 'Pineapple, mango, pomegranate, sweet orange, watermelon and lime. Naturally sparkling, no sugar added, sweetened with bee honey.',
         tiles: [{ src: './media/fizzy/banner-fizzy.jpg' }],
       },
       {
@@ -463,7 +463,7 @@ function FizzyCorner({ cart, add, open }) {
         </div>
         <div className="fz-process">
           <div><b>01</b><h4>The ginger bug</h4><p>Fresh grated ginger is fed and left to ferment until it becomes a lively, bubbling starter culture.</p></div>
-          <div><b>02</b><h4>Real fruit</h4><p>Pineapple, mango, pomegranate, sweet orange and watermelon, pressed fresh and sweetened only with bee honey.</p></div>
+          <div><b>02</b><h4>Real fruit</h4><p>Pineapple, mango, pomegranate, sweet orange, watermelon and lime, pressed fresh and sweetened only with bee honey.</p></div>
           <div><b>03</b><h4>Natural fizz</h4><p>The bug ferments the fruit in the bottle, creating its own gentle sparkle. Best served chilled.</p></div>
         </div>
       </div>

@@ -138,6 +138,13 @@ export const DRINKS = [
     blurb: 'Fresh watermelon, light and thirst quenching, with a soft natural fizz. A hot day essential.',
     tags: ['Naturally sparkling', 'Sweetened with bee honey'],
   },
+  {
+    id: 'soda-lime', name: 'Lime Soda', short: 'Lime', accent: '#8cc63f',
+    variants: [{ label: '375ml', price: 650 }],
+    image: f('bottle-lime.jpg'), fruit: f('shot-lime.jpg'), shot: f('shot-lime.jpg'), category: 'fizzy', origin: 'Ginger bug soda',
+    blurb: 'Zesty Sri Lankan lime and fresh ginger, sharp, bright and naturally fizzy.',
+    tags: ['Naturally sparkling', 'Sweetened with bee honey'],
+  },
 ]
 
 // Assorted flavoured peanuts, in jars.
