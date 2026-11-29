@@ -117,8 +117,8 @@ function useSlides() {
       {
         key: 'hampers', kind: 'hampers', label: 'Gift hampers', href: '#hampers', cta: 'See what is coming',
         kicker: 'Gifting · Coming soon', title: 'Create your own hamper',
-        tagline: 'Pick your favourites from our pantry, peanuts and sodas, made into a Tropicai gift.',
-        tiles: [{ src: './media/hamper.svg' }],
+        tagline: "A healthy hamper isn't just a gift. It's a gesture. Hand pick wholesome favourites and we'll make them into a Tropicai gift.",
+        tiles: [{ src: './media/hamper-sample.jpg' }],
       },
     ]
   }, [])
@@ -390,20 +390,22 @@ function Hampers() {
     <section className="hampers" id="hampers">
       <div className="hm-inner">
         <div className="hm-art" aria-hidden="true">
-          <img src="./media/hamper.svg" alt="" />
+          <img src="./media/hamper-sample.jpg" alt="" />
           <span className="hm-ribbon">Coming soon</span>
+          <span className="hm-caption">Sample hamper</span>
         </div>
         <div className="hm-text">
           <p className="eyebrow">Gifting</p>
           <h2>Create your own hamper</h2>
+          <blockquote className="hm-quote">A healthy hamper isn't just a gift.<br /><em>It's a gesture.</em></blockquote>
           <p>
-            Hand pick your favourites, from kithul treacle and heritage rice to herbal teas, flavoured peanuts and ginger bug sodas,
-            and we'll pack them into a beautiful Tropicai gift hamper. Perfect for festivals, birthdays and thank yous.
+            Anyone can give sweets. Give something that says you care how they live. Real kithul, heritage grains,
+            herbal teas, peanut spreads and ginger bug sodas, hand picked by you and packed by us.
           </p>
           <ul className="hm-points">
             <li>Choose exactly what goes in</li>
-            <li>Mix our pantry, peanuts and sodas</li>
-            <li>Gift ready for any occasion</li>
+            <li>Wholesome picks for every taste</li>
+            <li>Gift ready for festivals, birthdays and thank yous</li>
           </ul>
           <a className="btn primary" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`} target="_blank" rel="noopener noreferrer">
             <WaIcon /> Notify me on WhatsApp

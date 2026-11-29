@@ -777,3 +777,14 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .fz-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 980px; margin: 0 auto; }
 @media (max-width: 760px) { .fz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 460px) { .fz-grid { grid-template-columns: 1fr; } }
+
+/* hamper v2 */
+.hm-art { padding: 0; background: none; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(43, 29, 19, .7); }
+.hm-art img { display: block; width: 100%; aspect-ratio: 1200 / 733; object-fit: cover; filter: none; }
+.hm-art .hm-ribbon { top: 14%; left: 78%; }
+.hm-caption { position: absolute; left: 14px; bottom: 14px; background: rgba(20, 12, 7, .7); color: #f3e8d6; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
+.hm-quote { margin: 6px 0 18px; padding: 4px 0 4px 20px; border-left: 3px solid var(--gold); font-family: var(--serif); font-size: clamp(26px, 2.6vw, 34px); line-height: 1.2; color: var(--brown); }
+.hm-quote em { color: var(--gold); }
+.bn-hampers .bn-tile { border-radius: 22px; box-shadow: 0 30px 60px -30px rgba(43, 29, 19, .7); }
+.bn-hampers .bn-tile img { object-fit: cover; filter: none; }
+.bn-hampers .bn-ribbon { top: 14%; left: 76%; }
