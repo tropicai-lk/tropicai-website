@@ -319,3 +319,19 @@ export const LABELS = {
   ranawara: m('labels/ranawara.jpg'),
   'finger-millet': m('labels/kurakkan.jpg'),
 }
+
+// Hamper builder. Box prices are confirmed on WhatsApp until set (price: null).
+export const HAMPER_BOXES = [
+  { id: 'cane-lid', name: 'Cane box with lid', blurb: 'Woven cane box with a lid', price: null },
+  { id: 'cane-open', name: 'Open cane box', blurb: 'Open woven cane box, contents on show', price: null },
+]
+
+// Ready made hampers. items: [product id, size index, quantity]
+export const HAMPER_PRESETS = [
+  {
+    id: 'kithul-hamper', name: 'Kithul Hamper', emoji: '🍯',
+    blurb: 'Kithul treacle and handmade kithul jaggery from Lakshapana. The classic Sri Lankan sweet gift.',
+    items: [['kithul-treacle', 0, 1], ['kithul-jaggery', 0, 1]],
+    image: './media/kithul-treacle.jpg',
+  },
+]

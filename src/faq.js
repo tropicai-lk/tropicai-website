@@ -107,7 +107,7 @@ export const FAQ_GROUPS = [
       },
       {
         q: 'Do you make gift hampers?',
-        a: 'Create your own hamper is coming soon. Tap "Notify me on WhatsApp" in the Hampers section and we will let you know when it launches.',
+        a: 'Yes. In the Hampers section, tap "Start a hamper" or pick a ready made one, then tap "Add to hamper" on anything in the shop. Choose an open cane box or a cane box with a lid, add a gift message, and add the hamper to your cart. We confirm the box price with you on WhatsApp.',
       },
     ],
   },

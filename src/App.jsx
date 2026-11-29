@@ -1,10 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { FAQ_GROUPS } from './faq.js'
 import { productUrl } from './slugs.js'
-import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, fmt, fmtPrice } from './data.js'
+import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, fmt, fmtPrice } from './data.js'
 
 // Products whose origin story is told in the kithul process section (video + steps).
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
+
+// True while a customer is building a hamper: Add buttons then add to the hamper.
+const HamperCtx = createContext(false)
+const HAMPER_KEY = 'tropicai_hampers_v1'
+const DRAFT_KEY = 'tropicai_hamper_draft_v1'
+const loadJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }
+const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* ignore */ } }
 
 const CART_KEY = 'tropicai_cart_v2'
 const keyOf = (id, vi) => `${id}::${vi}`
@@ -115,8 +122,8 @@ function useSlides() {
         tiles: [{ src: './media/peanuts/banner-peanuts.jpg' }],
       },
       {
-        key: 'hampers', kind: 'hampers', label: 'Gift hampers', href: '#hampers', cta: 'See what is coming',
-        kicker: 'Gifting · Coming soon', title: 'Create your own hamper',
+        key: 'hampers', kind: 'hampers', label: 'Gift hampers', href: '#hampers', cta: 'Build your hamper',
+        kicker: 'Gifting · New', title: 'Create your own hamper',
         tagline: "A healthy hamper isn't just a gift. It's a gesture. Hand pick wholesome favourites and we'll make them into a Tropicai gift.",
         tiles: [{ src: './media/hamper-sample.jpg' }],
       },
@@ -164,7 +171,6 @@ function Banner() {
                     {t.name && <span>{t.name}</span>}
                   </div>
                 ))}
-                {s.kind === 'hampers' && <span className="bn-ribbon">Coming soon</span>}
               </div>
             </div>
           </a>
@@ -226,6 +232,7 @@ function Intro({ onViewCert }) {
 }
 
 function ProductCard({ p, qty, onAdd, onOpen }) {
+  const building = useContext(HamperCtx)
   const [vi, setVi] = useState(0)
   const v = p.variants[vi]
   return (
@@ -253,8 +260,8 @@ function ProductCard({ p, qty, onAdd, onOpen }) {
         {BENEFITS[p.id] && <button className="benefit-link" onClick={() => onOpen(p, 'benefits')}>See health benefits →</button>}
         <div className="card-foot">
           <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
-          <button className="btn small primary" onClick={() => onAdd(p.id, vi)}>
-            {v.price == null ? (qty ? `Asked (${qty}) +` : 'Ask +') : qty ? `Added (${qty}) +` : 'Add to cart'}
+          <button className={building ? 'btn small primary to-hamper' : 'btn small primary'} onClick={() => onAdd(p.id, vi)}>
+            {building ? '🎁 Add to hamper' : v.price == null ? (qty ? `Asked (${qty}) +` : 'Ask +') : qty ? `Added (${qty}) +` : 'Add to cart'}
           </button>
         </div>
       </div>
@@ -340,6 +347,7 @@ function Bubbles({ count = 26 }) {
 }
 
 function PeanutCard({ p, qty, onAdd, onOpen }) {
+  const building = useContext(HamperCtx)
   const v = p.variants[0]
   return (
     <article className="pn-card">
@@ -352,7 +360,7 @@ function PeanutCard({ p, qty, onAdd, onOpen }) {
         <p className="pn-blurb">{p.blurb}</p>
         <div className="card-foot">
           <span className="price">{fmt(v.price)} <small>/ {v.label}</small></span>
-          <button className="btn small primary" onClick={() => onAdd(p.id, 0)}>{qty ? `Added (${qty}) +` : 'Add to cart'}</button>
+          <button className={building ? 'btn small primary to-hamper' : 'btn small primary'} onClick={() => onAdd(p.id, 0)}>{building ? '🎁 Add to hamper' : qty ? `Added (${qty}) +` : 'Add to cart'}</button>
         </div>
       </div>
     </article>
@@ -384,14 +392,12 @@ function Peanuts({ cart, add, open }) {
   )
 }
 
-function Hampers() {
-  const msg = encodeURIComponent("Hello Tropicai! Please let me know when the Create your own hamper option is available.")
+function Hampers({ onStart, building }) {
   return (
     <section className="hampers" id="hampers">
       <div className="hm-inner">
         <div className="hm-art" aria-hidden="true">
           <img src="./media/hamper-sample.jpg" alt="" />
-          <span className="hm-ribbon">Coming soon</span>
           <span className="hm-caption">Sample hamper</span>
         </div>
         <div className="hm-text">
@@ -400,23 +406,135 @@ function Hampers() {
           <blockquote className="hm-quote">A healthy hamper isn't just a gift.<br /><em>It's a gesture.</em></blockquote>
           <p>
             Anyone can give sweets. Give something that says you care how they live. Real kithul, heritage grains,
-            herbal teas, peanut spreads and ginger bug sodas, hand picked by you and packed by us.
+            herbal teas, peanut spreads and ginger bug sodas, hand picked by you and packed by us in a woven cane box.
           </p>
-          <ul className="hm-points">
-            <li>Choose exactly what goes in</li>
-            <li>Wholesome picks for every taste</li>
-            <li>Gift ready for festivals, birthdays and thank yous</li>
-          </ul>
-          <a className="btn primary" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`} target="_blank" rel="noopener noreferrer">
-            <WaIcon /> Notify me on WhatsApp
-          </a>
+          <ol className="hm-steps">
+            <li><b>1</b>Start a hamper</li>
+            <li><b>2</b>Tap <em>Add to hamper</em> on anything in the shop</li>
+            <li><b>3</b>Pick a cane box, add a gift message, and send</li>
+          </ol>
+          <button className="btn primary" onClick={() => onStart(null)}>🎁 {building ? 'Continue your hamper' : 'Start a hamper'}</button>
         </div>
+      </div>
+      <div className="hm-presets">
+        <h3>Or start from a ready made hamper</h3>
+        <div className="hm-preset-grid">
+          {HAMPER_PRESETS.map((h) => {
+            const items = h.items.map(([id, vi, q]) => ({ p: ALL_ITEMS.find((x) => x.id === id), vi, q })).filter((x) => x.p)
+            const total = items.reduce((t, x) => t + (x.p.variants[x.vi].price || 0) * x.q, 0)
+            return (
+              <article key={h.id} className="hm-preset">
+                <img src={h.image} alt="" />
+                <div>
+                  <h4>{h.emoji} {h.name}</h4>
+                  <p>{h.blurb}</p>
+                  <ul>{items.map((x) => <li key={x.p.id}>{x.q} × {x.p.name} ({x.p.variants[x.vi].label})</li>)}</ul>
+                  <div className="hm-preset-foot">
+                    <span className="price">{fmt(total)} <small>+ box</small></span>
+                    <button className="btn small primary" onClick={() => onStart(h.id)}>Start with this</button>
+                  </div>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+        <p className="hm-note">You can add or remove anything after you start.</p>
       </div>
     </section>
   )
 }
 
+function hamperLines(h) {
+  return Object.entries(h.items)
+    .map(([key, qty]) => {
+      const { id, vi } = parseKey(key)
+      const item = ALL_ITEMS.find((p) => p.id === id)
+      return { key, item, v: item && item.variants[vi], qty }
+    })
+    .filter((l) => l.item && l.v && l.qty > 0)
+}
+const hamperTotal = (h) => hamperLines(h).reduce((t, l) => t + (l.v.price || 0) * l.qty, 0)
+const hamperCount = (h) => Object.values(h.items).reduce((a, b) => a + b, 0)
+const boxOf = (h) => HAMPER_BOXES.find((b) => b.id === h.box) || HAMPER_BOXES[0]
+
+function HamperDrawer({ open, draft, setDraft, onClose, onFinish, onDiscard }) {
+  if (!draft) return null
+  const lines = hamperLines(draft)
+  const setQ = (key, q) => setDraft((d) => {
+    const items = { ...d.items }
+    if (q <= 0) delete items[key]; else items[key] = q
+    return { ...d, items }
+  })
+  const set = (k) => (e) => setDraft((d) => ({ ...d, [k]: e.target.value }))
+  return (
+    <>
+      <div className={open ? 'scrim show' : 'scrim'} onClick={onClose} />
+      <aside className={open ? 'drawer open hamper-drawer' : 'drawer hamper-drawer'} aria-hidden={!open}>
+        <div className="drawer-head">
+          <h3>🎁 Your hamper</h3>
+          <button className="x" onClick={onClose} aria-label="Close hamper">×</button>
+        </div>
+        <div className="drawer-body">
+          {draft.preset && <p className="hd-preset">Started from <b>{draft.preset}</b></p>}
+          {lines.length === 0 ? (
+            <div className="hd-empty">
+              <p>Your hamper is empty. Tap <b>🎁 Add to hamper</b> on any product to put it in.</p>
+              <a href="#shop" className="btn small primary" onClick={onClose}>Browse products</a>
+            </div>
+          ) : (
+            <ul className="lines">
+              {lines.map(({ key, item, v, qty }) => (
+                <li key={key}>
+                  <img src={item.image} alt="" style={{ objectPosition: item.focus || 'center' }} />
+                  <div className="line-info">
+                    <strong>{item.name}</strong>
+                    <small>{v.label}</small>
+                    <div className="qty">
+                      <button onClick={() => setQ(key, qty - 1)} aria-label="Decrease">−</button>
+                      <span>{qty}</span>
+                      <button onClick={() => setQ(key, qty + 1)} aria-label="Increase">+</button>
+                      <button className="rm" onClick={() => setQ(key, 0)}>Remove</button>
+                    </div>
+                  </div>
+                  <span className="line-price">{fmt(v.price * qty)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <a href="#shop" className="hd-more" onClick={onClose}>+ Add more products</a>
+
+          <h4 className="hd-h">Choose your box</h4>
+          <div className="hd-boxes">
+            {HAMPER_BOXES.map((b) => (
+              <button key={b.id} className={draft.box === b.id ? 'hd-box on' : 'hd-box'} onClick={() => setDraft((d) => ({ ...d, box: b.id }))}>
+                <span className="hd-box-ico" aria-hidden="true">🧺</span>
+                <strong>{b.name}</strong>
+                <small>{b.blurb}</small>
+                <em>{b.price != null ? fmt(b.price) : 'Price confirmed on WhatsApp'}</em>
+              </button>
+            ))}
+          </div>
+
+          <div className="form">
+            <label>Who is it for?<input value={draft.to} onChange={set('to')} placeholder="e.g. Amma, Nimal, the office team" /></label>
+            <label>Gift message<textarea rows="2" value={draft.note} onChange={set('note')} placeholder="We'll write this on a card inside the hamper" /></label>
+          </div>
+
+          <div className="sub">
+            <span>Hamper items</span>
+            <strong>{fmt(hamperTotal(draft))}<small> + box</small></strong>
+          </div>
+          <button className={lines.length ? 'btn wa' : 'btn wa disabled'} disabled={!lines.length} onClick={onFinish}>Add hamper to cart</button>
+          <p className="hint">You can still add single items to your cart as well.</p>
+          <button className="clear" onClick={onDiscard}>Discard this hamper</button>
+        </div>
+      </aside>
+    </>
+  )
+}
+
 function FizzyCard({ p, qty, onAdd, onOpen }) {
+  const building = useContext(HamperCtx)
   const [vi, setVi] = useState(0)
   const v = p.variants[vi]
   return (
@@ -431,8 +549,8 @@ function FizzyCard({ p, qty, onAdd, onOpen }) {
         <p className="fz-blurb">{p.blurb}</p>
         <div className="card-foot">
           <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
-          <button className="btn small fz-btn" onClick={() => onAdd(p.id, vi)}>
-            {v.price == null ? (qty ? `Asked (${qty}) +` : 'Ask +') : qty ? `Added (${qty}) +` : 'Add to cart'}
+          <button className={building ? 'btn small fz-btn to-hamper' : 'btn small fz-btn'} onClick={() => onAdd(p.id, vi)}>
+            {building ? '🎁 Add to hamper' : v.price == null ? (qty ? `Asked (${qty}) +` : 'Ask +') : qty ? `Added (${qty}) +` : 'Add to cart'}
           </button>
         </div>
       </div>
@@ -710,6 +828,7 @@ function Benefits({ data, onZoom }) {
 }
 
 function Modal({ p, section, onClose, onAdd, qty }) {
+  const building = useContext(HamperCtx)
   const [vi, setVi] = useState(0)
   const [zoom, setZoom] = useState(null)
   useEffect(() => { setVi(0); setZoom(null) }, [p])
@@ -737,7 +856,7 @@ function Modal({ p, section, onClose, onAdd, qty }) {
           <div className="tags">{p.tags.map((t) => <span key={t}>{t}</span>)}</div>
           <div className="card-foot">
             <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
-            <button className="btn primary" onClick={() => onAdd(p.id, vi)}>{v.price == null ? 'Ask about this' : qty ? `Add another (${qty})` : 'Add to cart'}</button>
+            <button className="btn primary" onClick={() => onAdd(p.id, vi)}>{building ? '🎁 Add to hamper' : v.price == null ? 'Ask about this' : qty ? `Add another (${qty})` : 'Add to cart'}</button>
           </div>
           {PROCESS_ORIGIN.includes(p.id) && (
             <div className="jump">
@@ -784,14 +903,23 @@ function Modal({ p, section, onClose, onAdd, qty }) {
   )
 }
 
-function buildMessage(lines, subtotal, hasRequest, form) {
+function buildMessage(lines, subtotal, hasRequest, form, hampers = []) {
   const out = ["Hello Tropicai! I'd like to place an order:", '']
   lines.forEach((l, i) => {
     const size = l.v.label ? ` (${l.v.label})` : ''
     const price = l.v.price != null ? ` = ${fmt(l.v.price * l.qty)}` : ' = price on request'
     out.push(`${i + 1}. ${l.item.name}${size} x ${l.qty}${price}`)
   })
-  out.push('', subtotal === 0 && hasRequest ? 'Subtotal: prices on request' : `Subtotal: ${fmt(subtotal)}${hasRequest ? ' + items on request' : ''}`)
+  hampers.forEach((h, i) => {
+    if (lines.length || i > 0) out.push('')
+    out.push(`🎁 Hamper ${i + 1}${h.preset ? `: ${h.preset}` : ''}${h.to ? ` (for ${h.to})` : ''}`)
+    out.push(`Box: ${boxOf(h).name}`)
+    hamperLines(h).forEach((l) => out.push(`  • ${l.item.name} (${l.v.label}) x ${l.qty} = ${fmt(l.v.price * l.qty)}`))
+    if (h.note) out.push(`Gift message: "${h.note}"`)
+    out.push(`Hamper items: ${fmt(hamperTotal(h))} + box`)
+  })
+  const extras = [hasRequest ? 'items on request' : '', hampers.length ? (hampers.length > 1 ? 'hamper boxes' : 'hamper box') : ''].filter(Boolean).join(' + ')
+  out.push('', subtotal === 0 && hasRequest && !hampers.length ? 'Subtotal: prices on request' : `Subtotal: ${fmt(subtotal)}${extras ? ' + ' + extras : ''}`)
   out.push('', `Name: ${form.name || ''}`)
   if (form.phone) out.push(`Phone: ${form.phone}`)
   out.push(`Delivery: ${form.method === 'pickup' ? 'Pick up at stall' : 'Home delivery'}`)
@@ -801,7 +929,7 @@ function buildMessage(lines, subtotal, hasRequest, form) {
   return out.join('\n')
 }
 
-function CartDrawer({ open, onClose, cart, setQty, clear }) {
+function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHamper, onRemoveHamper }) {
   const [form, setForm] = useState({ name: '', phone: '', method: 'delivery', address: '', notes: '' })
   const lines = Object.entries(cart)
     .map(([key, qty]) => {
@@ -810,11 +938,11 @@ function CartDrawer({ open, onClose, cart, setQty, clear }) {
       return { key, item, v: item && item.variants[vi], qty }
     })
     .filter((l) => l.item && l.v && l.qty > 0)
-  const subtotal = lines.reduce((s, l) => s + (l.v.price || 0) * l.qty, 0)
+  const subtotal = lines.reduce((s, l) => s + (l.v.price || 0) * l.qty, 0) + hampers.reduce((t, h) => t + hamperTotal(h), 0)
   const hasRequest = lines.some((l) => l.v.price == null)
-  const message = buildMessage(lines, subtotal, hasRequest, form)
+  const message = buildMessage(lines, subtotal, hasRequest, form, hampers)
   const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
-  const ready = lines.length > 0 && form.name.trim() && (form.method === 'pickup' || form.address.trim())
+  const ready = (lines.length > 0 || hampers.length > 0) && form.name.trim() && (form.method === 'pickup' || form.address.trim())
   const [copied, setCopied] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
   const copy = async () => {
@@ -829,7 +957,7 @@ function CartDrawer({ open, onClose, cart, setQty, clear }) {
           <h3>Your cart</h3>
           <button className="x" onClick={onClose} aria-label="Close cart">×</button>
         </div>
-        {lines.length === 0 ? (
+        {lines.length === 0 && hampers.length === 0 ? (
           <div className="empty">
             <Logo size={64} />
             <p>Your cart is empty.</p>
@@ -855,11 +983,31 @@ function CartDrawer({ open, onClose, cart, setQty, clear }) {
                 </li>
               ))}
             </ul>
+            {hampers.length > 0 && (
+              <ul className="lines hampers-in-cart">
+                {hampers.map((h, i) => (
+                  <li key={h.uid}>
+                    <span className="ph hamper-ph" aria-hidden="true">🎁</span>
+                    <div className="line-info">
+                      <strong>Hamper {i + 1}{h.preset ? `: ${h.preset}` : ''}{h.to ? ` for ${h.to}` : ''}</strong>
+                      <small>{boxOf(h).name} · {hamperCount(h)} items</small>
+                      <ul className="hamper-contents">{hamperLines(h).map((l) => <li key={l.key}>{l.qty} × {l.item.name} ({l.v.label})</li>)}</ul>
+                      {h.note && <small className="hamper-note">“{h.note}”</small>}
+                      <div className="qty">
+                        <button className="rm" onClick={() => onEditHamper(h.uid)}>Edit</button>
+                        <button className="rm" onClick={() => onRemoveHamper(h.uid)}>Remove</button>
+                      </div>
+                    </div>
+                    <span className="line-price">{fmt(hamperTotal(h))}<small> + box</small></span>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="sub">
               <span>Subtotal</span>
-              <strong>{subtotal === 0 && hasRequest ? <small>Prices on request</small> : <>{fmt(subtotal)}{hasRequest && <small> + items on request</small>}</>}</strong>
+              <strong>{subtotal === 0 && hasRequest && !hampers.length ? <small>Prices on request</small> : <>{fmt(subtotal)}{hasRequest && <small> + items on request</small>}{hampers.length > 0 && <small> + hamper box{hampers.length > 1 ? 'es' : ''}</small>}</>}</strong>
             </div>
-            <p className="note">Delivery charges are confirmed on WhatsApp.</p>
+            <p className="note">Delivery charges{hampers.length ? ' and hamper box prices' : ''} are confirmed on WhatsApp.</p>
 
             <div className="form">
               <label>Your name *<input value={form.name} onChange={set('name')} placeholder="e.g. Nimali Perera" /></label>
@@ -910,15 +1058,48 @@ export default function App() {
   const [certOpen, setCertOpen] = useState(false)
   const openModal = (p, sec = null) => { setSection(sec); setModal(p) }
   const [toast, setToast] = useState('')
+  const [hampers, setHampers] = useState([])
+  const [draft, setDraft] = useState(null)
+  const [hamperOpen, setHamperOpen] = useState(false)
+  useEffect(() => { setHampers(loadJSON(HAMPER_KEY, [])); setDraft(loadJSON(DRAFT_KEY, null)) }, [])
+  useEffect(() => { if (loaded.current) saveJSON(HAMPER_KEY, hampers) }, [hampers])
+  useEffect(() => { if (loaded.current) saveJSON(DRAFT_KEY, draft) }, [draft])
+  const flash = (msg) => { setToast(msg); clearTimeout(window.__t); window.__t = setTimeout(() => setToast(''), 2200) }
+  const startHamper = (presetId) => {
+    const preset = HAMPER_PRESETS.find((h) => h.id === presetId)
+    if (draft && !preset) { setHamperOpen(true); return }
+    const items = {}
+    if (preset) preset.items.forEach(([id, vi, q]) => { items[keyOf(id, vi)] = q })
+    setDraft({ uid: Date.now().toString(36), items, box: HAMPER_BOXES[0].id, to: '', note: '', preset: preset ? preset.name : '' })
+    if (preset) setHamperOpen(true)
+    else {
+      flash('Hamper started. Tap 🎁 Add to hamper on any product.')
+      document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+  const finishHamper = () => {
+    setHampers((hs) => [...hs, draft]); setDraft(null); setHamperOpen(false); setCartOpen(true)
+  }
+  const editHamper = (uid) => {
+    const h = hampers.find((x) => x.uid === uid); if (!h) return
+    if (draft) { flash('Finish the hamper you are building first.'); return }
+    setHampers((hs) => hs.filter((x) => x.uid !== uid)); setDraft(h); setCartOpen(false); setHamperOpen(true)
+  }
 
   useEffect(() => { if (!loaded.current) return; try { localStorage.setItem(CART_KEY, JSON.stringify(cart)) } catch { /* ignore */ } }, [cart])
   useEffect(() => {
-    document.body.style.overflow = cartOpen || modal || certOpen ? 'hidden' : ''
-  }, [cartOpen, modal, certOpen])
+    document.body.style.overflow = cartOpen || modal || certOpen || hamperOpen ? 'hidden' : ''
+  }, [cartOpen, modal, certOpen, hamperOpen])
 
-  const count = useMemo(() => Object.values(cart).reduce((a, b) => a + b, 0), [cart])
+  const count = useMemo(() => Object.values(cart).reduce((a, b) => a + b, 0) + hampers.length, [cart, hampers])
   const add = (id, vi = 0) => {
     const k = keyOf(id, vi)
+    if (draft) {
+      setDraft((d) => ({ ...d, items: { ...d.items, [k]: (d.items[k] || 0) + 1 } }))
+      const it = ALL_ITEMS.find((p) => p.id === id)
+      flash(`${it.name} added to your hamper`)
+      return
+    }
     setCart((c) => ({ ...c, [k]: (c[k] || 0) + 1 }))
     const item = ALL_ITEMS.find((p) => p.id === id)
     const label = item.variants[vi] && item.variants[vi].label
@@ -931,8 +1112,9 @@ export default function App() {
     return n
   })
 
+  const draftCount = draft ? hamperCount(draft) : 0
   return (
-    <>
+    <HamperCtx.Provider value={!!draft}>
       <div className="announce">Fresh harvest from Lakshapana and Thanamalwila · <a href="#fizzy">New: Fizzy Corner sodas</a> · Order on WhatsApp {WHATSAPP_DISPLAY}</div>
       <Header count={count} onCart={() => setCartOpen(true)} />
       <main>
@@ -941,7 +1123,7 @@ export default function App() {
         <Shop cart={cart} add={add} open={openModal} />
         <Peanuts cart={cart} add={add} open={openModal} />
         <FizzyCorner cart={cart} add={add} open={openModal} />
-        <Hampers />
+        <Hampers onStart={startHamper} building={!!draft} />
         <Story />
         <Process />
         <Faq />
@@ -958,13 +1140,22 @@ export default function App() {
         </div>
       )}
       <Modal p={modal} section={section} qty={modal && qtyOf(cart, modal.id)} onClose={() => setModal(null)} onAdd={add} />
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setQty={setQty} clear={() => setCart({})} />
-      {count > 0 && !cartOpen && (
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setQty={setQty} clear={() => { setCart({}); setHampers([]) }}
+        hampers={hampers} onEditHamper={editHamper} onRemoveHamper={(uid) => setHampers((hs) => hs.filter((x) => x.uid !== uid))} />
+      <HamperDrawer open={hamperOpen} draft={draft} setDraft={setDraft} onClose={() => setHamperOpen(false)} onFinish={finishHamper}
+        onDiscard={() => { setDraft(null); setHamperOpen(false); flash('Hamper discarded') }} />
+      {draft && !hamperOpen && !cartOpen && (
+        <div className="hamper-bar">
+          <span className="hb-text">🎁 <b className="hb-long">Building your hamper · </b>{draftCount} {draftCount === 1 ? 'item' : 'items'} · {fmt(hamperTotal(draft))}</span>
+          <button className="btn small hb-btn" onClick={() => setHamperOpen(true)}>View hamper</button>
+        </div>
+      )}
+      {count > 0 && !cartOpen && !draft && (
         <button className="fab" onClick={() => setCartOpen(true)}>
           <WaIcon /> View cart · {count} {count === 1 ? 'item' : 'items'}
         </button>
       )}
       <div className={toast ? 'toast show' : 'toast'}>{toast}</div>
-    </>
+    </HamperCtx.Provider>
   )
 }
