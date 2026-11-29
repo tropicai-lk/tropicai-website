@@ -2,7 +2,10 @@
 // plus dist/sitemap.xml. Product names, sizes and prices come from src/data.js; copy from seo-content.mjs.
 import fs from 'node:fs'
 import path from 'node:path'
-import { PRODUCTS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, SOCIAL, GOOD_MARKET_URL, REVIEW_URL } from '../src/data.js'
+import { PRODUCTS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, BENEFITS, LABELS } from '../src/data.js'
+
+// Kithul products whose origin story is the process video on the homepage.
+const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
 import { SLUGS, productUrl } from '../src/slugs.js'
 import { SEO, ORDER, SITE, BRAND } from './seo-content.mjs'
 
@@ -42,6 +45,11 @@ summary{cursor:pointer;font-weight:700;color:var(--brown);padding:15px 0}details
 footer{background:var(--ink);color:#cdb99c;margin-top:50px;padding:40px clamp(16px,4vw,56px)}
 footer .cols3{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}footer h3{color:var(--cream);font-size:22px;margin-bottom:6px}
 footer a{color:#e8d9c2}footer p{margin:4px 0}.copy{max-width:1180px;margin:24px auto 0;font-size:13px;opacity:.6}
+.jumps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.jumps a{text-decoration:none;font-size:13.5px;font-weight:700;color:var(--leaf);background:#e9eedd;padding:7px 14px;border-radius:999px}
+a.inline{color:var(--gold);font-weight:700;text-decoration:none;border-bottom:1.5px solid currentColor}
+.pic{position:relative;display:block;max-width:460px;border-radius:16px;overflow:hidden;box-shadow:0 20px 40px -26px rgba(74,47,29,.6)}.pic.wide{max-width:none}
+.pic img{width:100%}.pic span{position:absolute;right:10px;bottom:10px;background:rgba(43,29,19,.8);color:var(--cream);font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px}
+section.block{scroll-margin-top:80px}
 @media(max-width:860px){.hero,.cols{grid-template-columns:1fr}.top nav{display:none}footer .cols3{grid-template-columns:1fr}}
 @media(max-width:560px){.top .btn{padding:10px 16px;font-size:13px}.brand .wm{height:19px}.brand img{height:34px}.hero img{aspect-ratio:4/3;max-height:320px}.hero{padding-top:14px}}
 `
@@ -80,6 +88,9 @@ function page(p) {
   const h1 = s.h1 || p.name
   const priced = p.variants.filter((v) => v.price != null)
   const waText = encodeURIComponent(`Hello Tropicai! I'd like to order ${p.name}${priced.length > 1 ? ' (size: )' : priced[0]?.label ? ` (${priced[0].label})` : ''}. Quantity: `)
+  const ben = BENEFITS[p.id] && BENEFITS[p.id].infographic ? BENEFITS[p.id] : null
+  const label = LABELS[p.id] || null
+  const proc = PROCESS_ORIGIN.includes(p.id)
   const more = ORDER.filter((id) => id !== p.id).map((id) => PRODUCTS.find((x) => x.id === id)).filter(Boolean)
 
   const schema = {
@@ -127,13 +138,25 @@ function page(p) {
         <a class="btn ghost" href="/#shop">Add to cart on the shop</a>
       </div>
       <p class="note">We confirm availability, delivery charge and payment on WhatsApp: ${esc(WHATSAPP_DISPLAY)}.</p>
+      ${(ben || label || proc) ? `<div class="jumps">${ben ? '<a href="#benefits">♥ Health benefits</a>' : ''}${label ? '<a href="#origin">🌿 Origin &amp; how to enjoy</a>' : ''}${proc ? '<a href="/#process">🌿 Origin &amp; how it\'s made (video)</a>' : ''}</div>` : ''}
     </div>
   </div>
 
-  <section class="block">
+  <section class="block" id="where">
     <h2>Where it comes from</h2>
     <p>${esc(s.origin)}</p>
+    ${proc ? `<p><a class="inline" href="/#process">Watch how our kithul is made →</a></p>` : ''}
   </section>
+
+  ${label ? `<section class="block" id="origin">
+    <h2>Origin &amp; how to enjoy</h2>
+    <a class="pic" href="${img(label)}" target="_blank" rel="noopener"><img src="${img(label)}" alt="${esc(h1)}: origin, how it's made and how to prepare it" loading="lazy" /><span>Tap to view full size</span></a>
+  </section>` : ''}
+
+  ${ben ? `<section class="block" id="benefits">
+    <h2>Health benefits</h2>
+    <a class="pic wide" href="${img(ben.infographic)}" target="_blank" rel="noopener"><img src="${img(ben.infographic)}" alt="Health benefits of ${esc(h1)}" loading="lazy" /><span>Tap to view full size</span></a>
+  </section>` : ''}
 
   <section class="block cols">
     <div><h2>How to enjoy it</h2><ul class="dots">${s.uses.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></div>
