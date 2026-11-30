@@ -2,7 +2,7 @@
 // plus dist/sitemap.xml. Product names, sizes and prices come from src/data.js; copy from seo-content.mjs.
 import fs from 'node:fs'
 import path from 'node:path'
-import { PRODUCTS, ALL_ITEMS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, HAMPER_PRESETS, HAMPER_BOXES, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, BENEFITS, LABELS, isSoldOut, GA_ID } from '../src/data.js'
+import { PRODUCTS, ALL_ITEMS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, HAMPER_PRESETS, HAMPER_BOXES, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, BENEFITS, LABELS, isSoldOut, isSizeSoldOut, GA_ID } from '../src/data.js'
 
 // Kithul products whose origin story is the process video on the homepage.
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
@@ -120,7 +120,7 @@ function page(p) {
         '@type': 'Product', '@id': url + '#product', name: h1, alternateName: [p.sinhala, s.also].filter(Boolean),
         image, description: s.desc, url, brand: { '@type': 'Brand', name: 'Tropicai' }, countryOfOrigin: 'LK',
         ...(priced.length ? {
-          offers: priced.map((v) => ({ '@type': 'Offer', name: `${h1} ${v.label || ''}`.trim(), price: v.price, priceCurrency: 'LKR', availability: sold ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', url, seller: { '@id': SITE + '/#tropicai' } })),
+          offers: priced.map((v) => ({ '@type': 'Offer', name: `${h1} ${v.label || ''}`.trim(), price: v.price, priceCurrency: 'LKR', availability: isSizeSoldOut(p.id, p.variants.indexOf(v)) ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', url, seller: { '@id': SITE + '/#tropicai' } })),
         } : {}),
       },
       {
@@ -153,7 +153,7 @@ function page(p) {
       ${p.sinhala ? `<p class="si">${esc(p.sinhala)}</p>` : ''}
       <p class="also">${esc(s.also)}</p>
       <p class="intro">${esc(s.intro)}</p>
-      ${priced.length ? `<table><thead><tr><th>Size</th><th>Price</th></tr></thead><tbody>${priced.map((v) => `<tr><td style="font-family:var(--sans);font-size:15px;font-weight:600">${esc(v.label || 'Pack')}</td><td>${rs(v.price)}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${priced.length ? `<table><thead><tr><th>Size</th><th>Price</th></tr></thead><tbody>${priced.map((v) => `<tr><td style="font-family:var(--sans);font-size:15px;font-weight:600">${esc(v.label || 'Pack')}</td><td>${rs(v.price)}${isSizeSoldOut(p.id, p.variants.indexOf(v)) && !sold ? ' <span style="font-family:var(--sans);font-size:12px;font-weight:800;color:#8a2a22">Sold out</span>' : ''}</td></tr>`).join('')}</tbody></table>` : ''}
       <div class="cta">
         <a class="btn wa" href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" target="_blank" rel="noopener">Order on WhatsApp</a>
         <a class="btn ghost" href="${coll ? COLLECTION_SEO[coll].shop : '/#shop'}">Add to cart on the shop</a>

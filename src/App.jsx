@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { FAQ_GROUPS } from './faq.js'
 import { productUrl, COLLECTIONS } from './slugs.js'
 import { loadSoldOut } from './stock.js'
-import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, isSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
+import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, isSoldOut, isSizeSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
 
 // Products whose origin story is told in the kithul process section (video + steps).
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
@@ -25,12 +25,21 @@ function ProductImage({ p, className }) {
   return <img className={className} src={p.image} alt={`Tropicai ${p.name}${p.sinhala ? ` (${p.sinhala})` : ''} from ${p.origin}, Sri Lanka`} style={{ objectPosition: p.focus || 'center' }} loading="lazy" />
 }
 
+function useAvailableSize(p, vi, setVi) {
+  useEffect(() => {
+    if (!p || !isSizeSoldOut(p.id, vi)) return
+    const j = p.variants.findIndex((_, i) => !isSizeSoldOut(p.id, i))
+    if (j >= 0 && j !== vi) setVi(j)
+  })
+}
+
 function SizePicker({ p, vi, setVi }) {
+  useAvailableSize(p, vi, setVi)
   if (p.variants.length < 2) return <p className="size">{p.variants[0].label || '\u00a0'}</p>
   return (
     <div className="sizes">
       {p.variants.map((v, i) => (
-        <button key={i} className={i === vi ? 'size-pill on' : 'size-pill'} onClick={() => setVi(i)}>{v.label}</button>
+        <button key={i} className={(i === vi ? 'size-pill on' : 'size-pill') + (isSizeSoldOut(p.id, i) ? ' gone' : '')} onClick={() => setVi(i)} disabled={isSizeSoldOut(p.id, i) && !isSoldOut(p.id)} title={isSizeSoldOut(p.id, i) ? 'Sold out' : undefined}>{v.label}{isSizeSoldOut(p.id, i) && <small> sold out</small>}</button>
       ))}
     </div>
   )
@@ -292,7 +301,7 @@ function ProductCard({ p, qty, onAdd, onOpen }) {
         {BENEFITS[p.id] && <button className="benefit-link" onClick={() => onOpen(p, 'benefits')}>See health benefits →</button>}
         <div className="card-foot">
           <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
-          {isSoldOut(p.id) ? <button className="btn small soldout-btn" disabled>Sold out</button> : (
+          {isSizeSoldOut(p.id, vi) ? <button className="btn small soldout-btn" disabled>Sold out</button> : (
           <button className={building ? 'btn small primary to-hamper' : 'btn small primary'} onClick={() => onAdd(p.id, vi)}>
             {building ? '🎁 Add to hamper' : v.price == null ? (qty ? `Asked (${qty}) +` : 'Ask +') : qty ? `Added (${qty}) +` : 'Add to cart'}
           </button>
@@ -610,7 +619,7 @@ function FizzyCard({ p, qty, onAdd, onOpen }) {
         <p className="fz-blurb">{p.blurb}</p>
         <div className="card-foot">
           <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
-          {isSoldOut(p.id) ? <button className="btn small soldout-btn" disabled>Sold out</button> : (
+          {isSizeSoldOut(p.id, vi) ? <button className="btn small soldout-btn" disabled>Sold out</button> : (
           <button className={building ? 'btn small fz-btn to-hamper' : 'btn small fz-btn'} onClick={() => onAdd(p.id, vi)}>
             {building ? '🎁 Add to hamper' : v.price == null ? (qty ? `Asked (${qty}) +` : 'Ask +') : qty ? `Added (${qty}) +` : 'Add to cart'}
           </button>
@@ -923,7 +932,7 @@ function Modal({ p, section, onClose, onAdd, qty }) {
           <div className="tags">{p.tags.map((t) => <span key={t}>{t}</span>)}</div>
           <div className="card-foot">
             <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
-            {isSoldOut(p.id) ? <button className="btn soldout-btn" disabled>Sold out for now</button> : (
+            {isSizeSoldOut(p.id, vi) ? <button className="btn soldout-btn" disabled>{isSoldOut(p.id) ? 'Sold out for now' : 'This size is sold out'}</button> : (
             <button className="btn primary" onClick={() => onAdd(p.id, vi)}>{building ? '🎁 Add to hamper' : v.price == null ? 'Ask about this' : qty ? `Add another (${qty})` : 'Add to cart'}</button>
             )}
           </div>
@@ -1149,7 +1158,7 @@ export default function App() {
     const preset = HAMPER_PRESETS.find((h) => h.id === presetId)
     if (draft && !preset) { setHamperOpen(true); return }
     const items = {}
-    if (preset) preset.items.forEach(([id, vi, q]) => { if (!isSoldOut(id)) items[keyOf(id, vi)] = q })
+    if (preset) preset.items.forEach(([id, vi, q]) => { if (!isSizeSoldOut(id, vi)) items[keyOf(id, vi)] = q })
     setDraft({ uid: Date.now().toString(36), items, box: HAMPER_BOXES[0].id, to: '', note: '', preset: preset ? preset.name : '' })
     if (preset) setHamperOpen(true)
     else {
@@ -1175,7 +1184,7 @@ export default function App() {
   const add = (id, vi = 0) => {
     const k = keyOf(id, vi)
     const it0 = ALL_ITEMS.find((p) => p.id === id)
-    if (isSoldOut(id)) { flash(`${it0.name} is sold out right now`); return }
+    if (isSizeSoldOut(id, vi)) { flash(`${it0.name}${it0.variants.length > 1 && it0.variants[vi] ? ` (${it0.variants[vi].label})` : ''} is sold out right now`); return }
     const v0 = it0.variants[vi] || {}
     track(draft ? 'add_to_hamper' : 'add_to_cart', { currency: 'LKR', value: v0.price || 0, items: [{ item_id: id, item_name: it0.name, item_variant: v0.label, price: v0.price || 0, quantity: 1 }] })
     if (draft) {

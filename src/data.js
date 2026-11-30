@@ -219,15 +219,32 @@ export const CHOCOLATE_BOXES = [
     variants: [{ label: 'box of 12', price: 1000 }], image: ch('mix.jpg'), category: 'chocolates',
     blurb: 'A bigger mix, no more than 2 of any kind.', tags: ['Mixed box'] },
 ]
-// Sold out switch: put a product id here (e.g. 'soda-mango') to show it as sold out
+// Sold out switch: put a product id ('soda-mango') or one size ('kithul-treacle|250g jar') here to show it as sold out
 // everywhere on the site without removing it. Remove the id when it is back in stock.
 export const SOLD_OUT = []
 // Live sold out list from the "Tropicai stock" Google Sheet (Website feed tab), loaded in the browser.
 // Tick Sold out = Yes in the sheet and the shop shows it within minutes, no deploy needed.
-export const STOCK_SHEET_ID = '1Xq9RICNHBlQgL5BZ3lJoe_6ECIE5xGQRGnnfRfOTSYo'
+export const STOCK_SHEET_ID = '1GcY8NkXIy6ovM3lC9ouSXUoyrQLzFSVLsWovaiRsDmE'
 const LIVE_SOLD = new Set()
 export const setLiveSoldOut = (ids) => { LIVE_SOLD.clear(); ids.forEach((i) => LIVE_SOLD.add(i)) }
-export const isSoldOut = (id) => SOLD_OUT.includes(id) || LIVE_SOLD.has(id)
+const soldKey = (k) => SOLD_OUT.includes(k) || LIVE_SOLD.has(k)
+// A size is sold out when the whole product is ('kithul-treacle') or that size is ('kithul-treacle|450g jar').
+export const isSizeSoldOut = (id, vi = 0) => {
+  if (soldKey(id)) return true
+  const item = ALL_ITEMS.find((p) => p.id === id)
+  const v = item && item.variants[vi]
+  return !!(v && v.label && soldKey(`${id}|${v.label}`))
+}
+// A product is sold out when every size is.
+export const isSoldOut = (id) => {
+  if (soldKey(id)) return true
+  const item = ALL_ITEMS.find((p) => p.id === id)
+  return !!item && item.variants.every((_, i) => isSizeSoldOut(id, i))
+}
+export const someSizesSoldOut = (id) => {
+  const item = ALL_ITEMS.find((p) => p.id === id)
+  return !!item && !isSoldOut(id) && item.variants.some((_, i) => isSizeSoldOut(id, i))
+}
 
 // Google Analytics 4 measurement ID (looks like 'G-XXXXXXXXXX'). Empty = no tracking.
 export const GA_ID = ''

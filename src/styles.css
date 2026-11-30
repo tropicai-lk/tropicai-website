@@ -901,3 +901,7 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .sold .card-media, .sold .pn-img, .sold .fz-media { position: relative; }
 .sold::before { content: 'Sold out'; position: absolute; z-index: 3; margin: 12px; padding: 5px 12px; border-radius: 999px; background: #8a2a22; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .card.sold, .pn-card.sold, .fz-card.sold { position: relative; }
+.size-pill.gone { text-decoration: line-through; opacity: .55; }
+.size-pill.gone small { text-decoration: none; display: inline; font-size: 10px; font-weight: 800; color: #8a2a22; margin-left: 3px; }
+.size-pill.gone.on { opacity: .8; }
+.size-pill.gone:disabled { cursor: not-allowed; }
