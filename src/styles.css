@@ -1083,3 +1083,11 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .charm-tea { top: -58px; }
 @media (max-width: 860px) { .hm-preset-grid { row-gap: 70px; } }
 @media (max-width: 520px) { .charm { top: -56px; } .charm-tree { top: -60px; } .charm-drip { top: -52px; } .charm-tea { top: -50px; } }
+
+/* ===== Mobile width fix: nothing may widen the page past the screen ===== */
+html, body { overflow-x: clip; max-width: 100%; }
+.faq-tabs { min-width: 0; max-width: 100%; }
+.faq-tabs + *, .faq-list, .faq-ask { min-width: 0; }
+@media (max-width: 900px) { .faq-tabs { width: 100%; } }
+.faq-layout > * { min-width: 0; }
+@media (max-width: 900px) { .faq-layout { grid-template-columns: minmax(0, 1fr); } }
