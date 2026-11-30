@@ -614,7 +614,6 @@ function Hampers({ onStart, building }) {
   const pct = Math.round(PRESET_DISCOUNT * 100)
   return (
     <section className="hampers xmas" id="hampers">
-      <Snowfall />
       <div className="xmas-lights" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 7) * 0.45}s` }} />)}</div>
       <div className="hm-head">
         <p className="eyebrow">✦ Christmas gifting ✦</p>

@@ -1225,3 +1225,23 @@ html, body { overflow-x: clip; max-width: 100%; }
 @media (max-width: 560px) { .pl-photos { height: 200px; margin: -6px -6px 14px; } }
 .pl-photos { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 .pl-photos img { min-height: 0; }
+
+/* ===== iPhone: no moving snow layer; tiny static snowflakes painted in the background ===== */
+.snow { display: none !important; }
+.hampers.xmas {
+  background:
+    radial-gradient(circle at 18px 26px, rgba(255, 255, 255, .55) 1.2px, transparent 2px) 0 0 / 150px 140px,
+    radial-gradient(circle at 96px 88px, rgba(255, 255, 255, .4) 1px, transparent 1.7px) 0 0 / 150px 140px,
+    radial-gradient(circle at 60px 40px, rgba(255, 255, 255, .35) 1.4px, transparent 2.2px) 0 0 / 230px 210px,
+    radial-gradient(circle at 170px 160px, rgba(255, 255, 255, .3) 1px, transparent 1.6px) 0 0 / 230px 210px,
+    radial-gradient(60% 40% at 50% 0%, rgba(201, 151, 79, .22) 0%, transparent 70%),
+    radial-gradient(50% 35% at 0% 100%, rgba(168, 34, 44, .25) 0%, transparent 70%),
+    linear-gradient(180deg, #123323 0%, #0d281b 55%, #0a2016 100%);
+}
+/* phones and tablets: charms stay as still pictures, lights stay lit without twinkling, lighter shadows */
+@media (hover: none), (max-width: 860px) {
+  .charm, .charm * { animation: none !important; }
+  .xmas-lights i { animation: none; }
+  .hm-preset { box-shadow: 0 14px 28px -18px rgba(0, 0, 0, .7); }
+  .hm-preset:hover { transform: none; }
+}
