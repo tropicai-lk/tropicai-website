@@ -311,7 +311,7 @@ export function buildProductPages(dist) {
   }
   fs.writeFileSync(path.join(dist, '404.html'), notFoundPage())
   // Story booklets (public/book), reached from QR cards; not in the site menu.
-  for (const [u, im] of [['/book/', '/book/media/stall.jpg'], ['/book/fizzy/', '/book/media/banner-fizzy.jpg'], ['/book/treats/', '/book/media/banner-peanuts.jpg']]) {
+  for (const [u, im] of [['/book/', '/book/media/og-main.jpg'], ['/book/fizzy/', '/book/media/og-fizzy.jpg'], ['/book/treats/', '/book/media/og-treats.jpg']]) {
     const f = path.join(dist, u, 'index.html')
     if (!fs.existsSync(f)) continue
     urls.push({ loc: SITE + u, priority: '0.6', image: SITE + im })
