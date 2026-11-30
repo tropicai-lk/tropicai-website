@@ -463,32 +463,49 @@ function Chocolates({ cart, add, open }) {
 }
 
 function Snowfall() {
+  // Light on memory for iPhones: one screen sized canvas fixed to the viewport, drawn only inside
+  // the hamper section's area and only while the section is on screen. Pixel ratio is capped and
+  // address bar show/hide (height only changes) does not rebuild it.
   const ref = useRef(null)
   useEffect(() => {
     const cv = ref.current
     if (!cv || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return
     const ctx = cv.getContext('2d')
-    let w = 0, h = 0, raf = 0, on = false, flakes = []
+    const sec = cv.closest('section')
+    if (!ctx || !sec) return
+    let w = 0, h = 0, raf = 0, on = false, flakes = [], lastW = 0
     const size = () => {
-      const r = cv.parentElement.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2)
-      w = r.width; h = r.height; cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0)
-      const n = Math.round(Math.min(140, (w * h) / 9000))
-      flakes = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + 0.8, s: Math.random() * 0.6 + 0.3, d: Math.random() * 6.28, o: Math.random() * 0.5 + 0.35 }))
+      const nw = window.innerWidth, nh = Math.max(window.innerHeight, 400)
+      if (nw === lastW && flakes.length) return
+      lastW = nw; w = nw; h = nh + 120
+      const d = Math.min(window.devicePixelRatio || 1, 1.5)
+      cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.height = h + 'px'; ctx.setTransform(d, 0, 0, d, 0, 0)
+      const n = Math.round(Math.min(70, (w * h) / 9000))
+      flakes = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2 + 0.8, s: Math.random() * 0.5 + 0.3, d: Math.random() * 6.28, o: Math.random() * 0.5 + 0.35 }))
     }
     const tick = () => {
       ctx.clearRect(0, 0, w, h)
-      for (const f of flakes) {
-        f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.35
-        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w }
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = `rgba(255,255,255,${f.o})`; ctx.fill()
+      const r = sec.getBoundingClientRect()
+      const top = Math.max(0, r.top), bottom = Math.min(h, r.bottom)
+      if (bottom > top) {
+        ctx.save(); ctx.beginPath(); ctx.rect(0, top, w, bottom - top); ctx.clip()
+        for (const f of flakes) {
+          f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.35
+          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w }
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,' + f.o + ')'; ctx.fill()
+        }
+        ctx.restore()
       }
       if (on) raf = requestAnimationFrame(tick)
     }
     size()
-    const io = new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) raf = requestAnimationFrame(tick); if (!on) cancelAnimationFrame(raf) })
-    io.observe(cv.parentElement)
-    window.addEventListener('resize', size)
-    return () => { on = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', size) }
+    const start = () => { if (!on) { on = true; cv.style.opacity = '1'; raf = requestAnimationFrame(tick) } }
+    const stop = () => { on = false; cancelAnimationFrame(raf); ctx.clearRect(0, 0, w, h); cv.style.opacity = '0' }
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())) : null
+    if (io) io.observe(sec); else start()
+    const onResize = () => size()
+    window.addEventListener('resize', onResize)
+    return () => { stop(); if (io) io.disconnect(); window.removeEventListener('resize', onResize) }
   }, [])
   return <canvas ref={ref} className="snow" aria-hidden="true" />
 }
