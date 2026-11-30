@@ -914,3 +914,39 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .hd-boxline strong { font-weight: 700; color: var(--brown); }
 .hd-total { border-top: 1px solid rgba(74, 47, 29, .15); padding-top: 10px; }
 .hd-boxline strong { font-family: var(--sans); font-size: 16px; }
+
+/* ===== Ready made hampers: one row, equal height ===== */
+.hm-presets { max-width: 1240px; }
+.hm-presets h3 { margin-bottom: 4px; }
+.hm-presets-sub { text-align: center; margin: 0 0 22px; font-weight: 700; color: var(--gold); letter-spacing: .04em; }
+.hm-preset-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); justify-content: stretch; align-items: stretch; gap: 18px; }
+.hm-preset { display: flex; flex-direction: column; grid-template-columns: none; gap: 0; height: 100%; }
+.hm-preset > img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; display: block; }
+.hm-preset > .hm-preset-body { padding: 16px 16px 18px; display: flex; flex-direction: column; flex: 1; }
+.hm-preset h4 { font-size: 23px; line-height: 1.1; margin-bottom: 6px; }
+.hm-preset p { font-size: 13.5px; }
+.hm-preset ul { padding-left: 16px; font-size: 13px; margin-bottom: 14px; }
+.hm-preset ul span { color: #a08c78; }
+.hm-preset-foot { margin-top: auto; flex-direction: column; align-items: stretch; gap: 10px; }
+.hm-preset-foot .price { font-family: var(--serif); font-size: 26px; font-weight: 700; color: var(--brown); line-height: 1.1; }
+.hm-preset-foot .price s { font-family: var(--sans); font-size: 14px; font-weight: 600; color: #a08c78; margin-right: 4px; }
+.hm-preset-foot .price small { display: block; font-family: var(--sans); font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.hm-preset-foot .btn { width: 100%; justify-content: center; }
+@media (max-width: 980px) {
+  .hm-preset-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 14px; margin: 0 -4px; -webkit-overflow-scrolling: touch; }
+  .hm-preset { flex: 0 0 min(78vw, 300px); scroll-snap-align: start; height: auto; }
+}
+
+/* drawer discount */
+.hd-disc strong { color: #2f7a3e !important; }
+.hd-lost { margin: 0 0 8px; font-size: 13px; color: #8a2a22; }
+
+/* ===== Basic box popup ===== */
+.box-notice-wrap { position: fixed; inset: 0; z-index: 120; background: rgba(30, 20, 12, .55); display: grid; place-items: center; padding: 18px; animation: bnFade .2s ease; }
+.box-notice { width: min(420px, 100%); background: #fffaf2; border-radius: 22px; padding: 22px 22px 20px; text-align: center; box-shadow: 0 30px 60px -20px rgba(0,0,0,.5); }
+.box-notice img { width: 150px; height: 112px; object-fit: cover; border-radius: 12px; margin: 0 auto 10px; display: block; background: #fafafa; }
+.box-notice h3 { font-size: 26px; margin: 0 0 8px; color: var(--brown); }
+.box-notice p { margin: 0 0 18px; color: #5d4a3a; font-size: 14.5px; line-height: 1.5; }
+.box-notice-btns { display: grid; gap: 8px; }
+.box-notice-btns .btn { width: 100%; justify-content: center; }
+@keyframes bnFade { from { opacity: 0 } to { opacity: 1 } }

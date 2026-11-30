@@ -2,7 +2,7 @@
 // plus dist/sitemap.xml. Product names, sizes and prices come from src/data.js; copy from seo-content.mjs.
 import fs from 'node:fs'
 import path from 'node:path'
-import { PRODUCTS, ALL_ITEMS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, HAMPER_PRESETS, HAMPER_BOXES, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, BENEFITS, LABELS, isSoldOut, isSizeSoldOut, GA_ID } from '../src/data.js'
+import { PRODUCTS, ALL_ITEMS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, HAMPER_PRESETS, HAMPER_BOXES, PRESET_DISCOUNT, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, BENEFITS, LABELS, isSoldOut, isSizeSoldOut, GA_ID } from '../src/data.js'
 
 // Kithul products whose origin story is the process video on the homepage.
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
@@ -239,9 +239,9 @@ function collectionPage(key) {
     const presets = HAMPER_PRESETS.map((h) => {
       const parts = h.items.map(([id, vi, q]) => ({ p: item(id), vi, q })).filter((x) => x.p)
       const total = parts.reduce((t, x) => t + x.p.variants[x.vi].price * x.q, 0)
-      return `<a href="/#hampers"><img src="${img(h.image)}" alt="${esc(h.name)}" loading="lazy" /><div><h3>${esc(h.name)}</h3><p>${esc(h.blurb)}</p><p>${parts.map((x) => `${x.q} × ${esc(x.p.name)} (${esc(x.p.variants[x.vi].label)})`).join('<br />')}</p><b>${rs(total)} <span style="font-family:var(--sans);font-size:13px;color:var(--muted)">+ box from ${rs(Math.min(...HAMPER_BOXES.map((b) => b.price)))}</span></b></div></a>`
+      return `<a href="/#hampers"><img src="${img(h.image)}" alt="${esc(h.name)}" loading="lazy" /><div><h3>${esc(h.name)}</h3><p>${esc(h.blurb)}</p><p>${parts.map((x) => `${x.q} × ${esc(x.p.name)} (${esc(x.p.variants[x.vi].label)})`).join('<br />')}</p><b><s style="font-family:var(--sans);font-size:14px;color:#a08c78">${rs(total)}</s> ${rs(Math.round(total * (1 - PRESET_DISCOUNT)))} <span style="font-family:var(--sans);font-size:13px;color:var(--muted)">+ box from ${rs(Math.min(...HAMPER_BOXES.map((b) => b.price)))}</span></b></div></a>`
     }).join('')
-    sections = `<section class="block"><h2>Ready made hampers</h2><div class="grid">${presets}</div></section>
+    sections = `<section class="block"><h2>Ready made hampers, 5% off</h2><div class="grid">${presets}</div></section>
   <section class="block cols"><div><h2>How it works</h2><ul class="dots"><li>Tap <b>Start a hamper</b> on our shop</li><li>Tap <b>Add to hamper</b> on anything you like</li><li>Pick a box: ${HAMPER_BOXES.map((b) => `${esc(b.name.toLowerCase())} (${rs(b.price)})`).join(', ')}</li><li>Add who it is for and a gift message, then send it on WhatsApp</li></ul></div>
   <div><h2>What you can put in</h2><ul class="dots"><li><a href="/products/kithul-treacle/">Kithul treacle</a> and <a href="/products/kithul-jaggery/">kithul jaggery</a></li><li>Herbal teas: <a href="/products/beli-mal-bael-flower-tea/">beli mal</a> and <a href="/products/ranawara-tea/">ranawara</a></li><li>Heritage grains like <a href="/products/olu-haal-water-lily-rice/">olu haal</a> and <a href="/products/meneri-millet/">meneri</a></li><li><a href="${COLLECTIONS.peanuts}">Flavoured peanuts and spreads</a></li><li><a href="${COLLECTIONS.chocolates}">Christmas chocolates</a> and <a href="${COLLECTIONS.sodas}">ginger bug sodas</a></li></ul></div></section>`
     image = SITE + '/media/hamper-sample.jpg'

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { FAQ_GROUPS } from './faq.js'
 import { productUrl, COLLECTIONS } from './slugs.js'
 import { loadSoldOut } from './stock.js'
-import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, MIN_BOX_PRICE, isSoldOut, isSizeSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
+import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, MIN_BOX_PRICE, PRESET_DISCOUNT, isSoldOut, isSizeSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
 
 // Products whose origin story is told in the kithul process section (video + steps).
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
@@ -488,19 +488,21 @@ function Hampers({ onStart, building }) {
       </div>
       <div className="hm-presets">
         <h3>Or start from a ready made hamper</h3>
+        <p className="hm-presets-sub">{Math.round(PRESET_DISCOUNT * 100)}% off every ready made hamper</p>
         <div className="hm-preset-grid">
           {HAMPER_PRESETS.map((h) => {
             const items = h.items.map(([id, vi, q]) => ({ p: ALL_ITEMS.find((x) => x.id === id), vi, q })).filter((x) => x.p)
-            const total = items.reduce((t, x) => t + (x.p.variants[x.vi].price || 0) * x.q, 0)
+            const total = presetValue(h)
+            const off = Math.round(total * (1 - PRESET_DISCOUNT))
             return (
               <article key={h.id} className="hm-preset">
-                <img src={h.image} alt="" />
-                <div>
+                <img src={h.image} alt={`${h.name}: ${items.map((x) => x.p.name).join(', ')}`} loading="lazy" />
+                <div className="hm-preset-body">
                   <h4>{h.emoji} {h.name}</h4>
                   <p>{h.blurb}</p>
-                  <ul>{items.map((x) => <li key={x.p.id}>{x.q} × {x.p.name} ({x.p.variants[x.vi].label})</li>)}</ul>
+                  <ul>{items.map((x) => <li key={x.p.id}>{x.q > 1 ? `${x.q} × ` : ''}{x.p.name} <span>({x.p.variants[x.vi].label})</span></li>)}</ul>
                   <div className="hm-preset-foot">
-                    <span className="price">{fmt(total)} <small>+ box from {fmt(MIN_BOX_PRICE)}</small></span>
+                    <div className="price"><s>{fmt(total)}</s> {fmt(off)}<small>+ box from {fmt(MIN_BOX_PRICE)}</small></div>
                     <button className="btn small primary" onClick={() => onStart(h.id)}>Start with this</button>
                   </div>
                 </div>
@@ -508,7 +510,7 @@ function Hampers({ onStart, building }) {
             )
           })}
         </div>
-        <p className="hm-note">You can add or remove anything after you start.</p>
+        <p className="hm-note">You can add or remove anything after you start. The {Math.round(PRESET_DISCOUNT * 100)}% applies while everything in the ready made hamper stays in.</p>
       </div>
     </section>
   )
@@ -526,7 +528,16 @@ function hamperLines(h) {
 const hamperItemsTotal = (h) => hamperLines(h).reduce((t, l) => t + (l.v.price || 0) * l.qty, 0)
 const hamperCount = (h) => Object.values(h.items).reduce((a, b) => a + b, 0)
 const boxOf = (h) => HAMPER_BOXES.find((b) => b.id === h.box) || HAMPER_BOXES[0]
-const hamperTotal = (h) => hamperItemsTotal(h) + (boxOf(h).price || 0)
+const presetOf = (h) => HAMPER_PRESETS.find((p) => p.id === h.presetId)
+const presetValue = (pr) => pr.items.reduce((t, [id, vi, q]) => { const it = ALL_ITEMS.find((x) => x.id === id); return t + (it ? it.variants[vi].price * q : 0) }, 0)
+// 5% off a ready made hamper's own contents while all of them are still in it.
+const presetDiscount = (h) => {
+  const pr = h && presetOf(h)
+  if (!pr) return 0
+  const all = pr.items.every(([id, vi, q]) => (h.items[keyOf(id, vi)] || 0) >= q)
+  return all ? Math.round(presetValue(pr) * PRESET_DISCOUNT) : 0
+}
+const hamperTotal = (h) => hamperItemsTotal(h) - presetDiscount(h) + (boxOf(h).price || 0)
 
 function HamperDrawer({ open, draft, setDraft, onClose, onFinish, onDiscard }) {
   if (!draft) return null
@@ -595,6 +606,14 @@ function HamperDrawer({ open, draft, setDraft, onClose, onFinish, onDiscard }) {
             <span>Hamper items</span>
             <strong>{fmt(hamperItemsTotal(draft))}</strong>
           </div>
+          {draft.presetId && (presetDiscount(draft) > 0 ? (
+            <div className="sub hd-boxline hd-disc">
+              <span>{Math.round(PRESET_DISCOUNT * 100)}% ready made hamper discount</span>
+              <strong>−{fmt(presetDiscount(draft))}</strong>
+            </div>
+          ) : (
+            <p className="hd-lost">Add back everything from {draft.preset} to get {Math.round(PRESET_DISCOUNT * 100)}% off.</p>
+          ))}
           <div className="sub hd-boxline">
             <span>{boxOf(draft).name}</span>
             <strong>{fmt(boxOf(draft).price)}</strong>
@@ -1011,7 +1030,8 @@ function buildMessage(lines, subtotal, hasRequest, form, hampers = []) {
     out.push(`Box: ${boxOf(h).name} (${fmt(boxOf(h).price)})`)
     hamperLines(h).forEach((l) => out.push(`  • ${l.item.name} (${l.v.label}) x ${l.qty} = ${fmt(l.v.price * l.qty)}`))
     if (h.note) out.push(`Gift message: "${h.note}"`)
-    out.push(`Hamper total: ${fmt(hamperTotal(h))} (items ${fmt(hamperItemsTotal(h))} + box ${fmt(boxOf(h).price)})`)
+    if (presetDiscount(h)) out.push(`Ready made hamper discount: -${fmt(presetDiscount(h))}`)
+    out.push(`Hamper total: ${fmt(hamperTotal(h))} (items ${fmt(hamperItemsTotal(h))}${presetDiscount(h) ? ` - ${fmt(presetDiscount(h))}` : ''} + box ${fmt(boxOf(h).price)})`)
   })
   const extras = hasRequest ? 'items on request' : ''
   out.push('', subtotal === 0 && hasRequest && !hampers.length ? 'Subtotal: prices on request' : `Subtotal: ${fmt(subtotal)}${extras ? ' + ' + extras : ''}`)
@@ -1085,7 +1105,7 @@ function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHa
                     <span className="ph hamper-ph" aria-hidden="true">🎁</span>
                     <div className="line-info">
                       <strong>Hamper {i + 1}{h.preset ? `: ${h.preset}` : ''}{h.to ? ` for ${h.to}` : ''}</strong>
-                      <small>{boxOf(h).name} ({fmt(boxOf(h).price)}) · {hamperCount(h)} items</small>
+                      <small>{boxOf(h).name} ({fmt(boxOf(h).price)}) · {hamperCount(h)} items{presetDiscount(h) ? ` · ${Math.round(PRESET_DISCOUNT * 100)}% off` : ''}</small>
                       <ul className="hamper-contents">{hamperLines(h).map((l) => <li key={l.key}>{l.qty} × {l.item.name} ({l.v.label})</li>)}</ul>
                       {h.note && <small className="hamper-note">“{h.note}”</small>}
                       <div className="qty">
@@ -1157,6 +1177,7 @@ export default function App() {
   const [hampers, setHampers] = useState([])
   const [draft, setDraft] = useState(null)
   const [hamperOpen, setHamperOpen] = useState(false)
+  const [boxNotice, setBoxNotice] = useState(null)
   const [, setStockTick] = useState(0)
   useEffect(() => {
     // Apply the last known sold out list straight away, then refresh it from the stock sheet.
@@ -1176,12 +1197,9 @@ export default function App() {
     if (draft && !preset) { setHamperOpen(true); return }
     const items = {}
     if (preset) preset.items.forEach(([id, vi, q]) => { if (!isSizeSoldOut(id, vi)) items[keyOf(id, vi)] = q })
-    setDraft({ uid: Date.now().toString(36), items, box: HAMPER_BOXES[0].id, to: '', note: '', preset: preset ? preset.name : '' })
+    setDraft({ uid: Date.now().toString(36), items, box: HAMPER_BOXES[0].id, to: '', note: '', preset: preset ? preset.name : '', presetId: preset ? preset.id : '' })
+    setBoxNotice(preset ? 'preset' : 'new')
     if (preset) setHamperOpen(true)
-    else {
-      flash('Hamper started. Tap 🎁 Add to hamper on any product.')
-      document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })
-    }
   }
   const finishHamper = () => {
     setHampers((hs) => [...hs, draft]); setDraft(null); setHamperOpen(false); setCartOpen(true)
@@ -1255,6 +1273,26 @@ export default function App() {
         hampers={hampers} onEditHamper={editHamper} onRemoveHamper={(uid) => setHampers((hs) => hs.filter((x) => x.uid !== uid))} />
       <HamperDrawer open={hamperOpen} draft={draft} setDraft={setDraft} onClose={() => setHamperOpen(false)} onFinish={finishHamper}
         onDiscard={() => { setDraft(null); setHamperOpen(false); flash('Hamper discarded') }} />
+      {boxNotice && draft && (
+        <div className="box-notice-wrap" role="dialog" aria-modal="true" aria-labelledby="box-notice-title">
+          <div className="box-notice">
+            <img src={boxOf(draft).image} alt="" />
+            <h3 id="box-notice-title">Your hamper comes in our basic box</h3>
+            <p>We pack it in a simple white cardboard box ({fmt(boxOf(draft).price)}). Want it to feel more special? Change to a cane box, a hand woven pan pettiya or a seasonal gift box anytime in your hamper.</p>
+            <div className="box-notice-btns">
+              <button className="btn primary" onClick={() => {
+                setBoxNotice(null); setHamperOpen(true)
+                setTimeout(() => document.querySelector('.hd-boxes')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 350)
+              }}>Choose a nicer box</button>
+              <button className="btn ghost" onClick={() => {
+                const wasNew = boxNotice === 'new'
+                setBoxNotice(null)
+                if (wasNew) { flash('Hamper started. Tap 🎁 Add to hamper on any product.'); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }) }
+              }}>Keep the basic box</button>
+            </div>
+          </div>
+        </div>
+      )}
       {draft && !hamperOpen && !cartOpen && (
         <div className="hamper-bar">
           <span className="hb-text">🎁 <b className="hb-long">Building your hamper · </b>{draftCount} {draftCount === 1 ? 'item' : 'items'} · {fmt(hamperTotal(draft))}</span>

@@ -383,19 +383,40 @@ export const LABELS = {
 
 // Hamper builder. Box prices (Rs) are added to each hamper's total.
 export const HAMPER_BOXES = [
+  { id: 'cardboard', name: 'Cardboard box', blurb: 'Simple white box. Our basic box.', price: 250, image: m('boxes/cardboard.jpg') },
   { id: 'cane-lid', name: 'Cane box with lid', blurb: 'Woven cane box with a lid. Our most giftable box.', price: 1750, image: m('boxes/cane-lid.jpg') },
   { id: 'pan-pettiya', name: 'Pan pettiya', blurb: 'Traditional hand woven pan reed box with a lid.', price: 1350, image: m('boxes/pan-pettiya.jpg') },
   { id: 'seasonal', name: 'Seasonal box', blurb: 'Smart black gift box with a lid.', price: 1100, image: m('boxes/seasonal.jpg') },
-  { id: 'cardboard', name: 'Cardboard box', blurb: 'Simple white box. Best value.', price: 250, image: m('boxes/cardboard.jpg') },
-]
+  ]
 export const MIN_BOX_PRICE = Math.min(...HAMPER_BOXES.map((b) => b.price))
 
 // Ready made hampers. items: [product id, size index, quantity]
 export const HAMPER_PRESETS = [
   {
-    id: 'kithul-hamper', name: 'Kithul Hamper', emoji: '🍯',
+    id: 'golden-kithul', name: 'Golden Kithul Christmas', emoji: '🍯',
     blurb: 'Kithul treacle and handmade kithul jaggery from Lakshapana. The classic Sri Lankan sweet gift.',
     items: [['kithul-treacle', 0, 1], ['kithul-jaggery', 0, 1]],
-    image: './media/kithul-treacle.jpg',
+    image: m('hampers/golden-kithul.jpg'),
+  },
+  {
+    id: 'santas-sweet-box', name: "Santa's Sweet Box", emoji: '🎅',
+    blurb: 'A box of 12 Christmas chocolates, three flavoured peanut jars, both spreads and a ginger bug soda.',
+    items: [['choc-box-12', 0, 1], ['peanuts-spicy', 0, 1], ['peanuts-chocolate', 0, 1], ['peanuts-kithul', 0, 1], ['peanut-butter', 0, 1], ['peanut-choc-spread', 0, 1], ['soda-pineapple', 0, 1]],
+    image: m('hampers/santas-sweet-box.jpg'),
+  },
+  {
+    id: 'grand-tropicai', name: 'The Grand Tropicai Christmas', emoji: '🎄',
+    blurb: "Everything in Santa's Sweet Box, plus kithul treacle and kithul jaggery. Our biggest Christmas gift.",
+    items: [['choc-box-12', 0, 1], ['peanuts-spicy', 0, 1], ['peanuts-chocolate', 0, 1], ['peanuts-kithul', 0, 1], ['peanut-butter', 0, 1], ['peanut-choc-spread', 0, 1], ['soda-pineapple', 0, 1], ['kithul-treacle', 0, 1], ['kithul-jaggery', 0, 1]],
+    image: m('hampers/grand-tropicai.jpg'),
+  },
+  {
+    id: 'healthy-rehearsal', name: 'The Healthy Rehearsal', emoji: '🌿',
+    blurb: 'Try it, no pressure: beli mal tea with jaggery in the morning, olu haal kiribath, meneri instead of white rice. Rehearse now, so January feels easy.',
+    // Jaggery is 2 slabs (450g) until a 250g jaggery size is on the site.
+    items: [['water-lily-rice', 2, 1], ['meneri-rice', 2, 1], ['bael-flower', 1, 1], ['kithul-jaggery', 0, 1]],
+    image: m('hampers/healthy-rehearsal.jpg'),
   },
 ]
+// Ready made hampers get this discount on their own contents (box not included), while all of them stay in the hamper.
+export const PRESET_DISCOUNT = 0.05
