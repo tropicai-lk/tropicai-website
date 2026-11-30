@@ -919,6 +919,11 @@ function Story() {
 
       <div className="regions st-regions">
         <div>
+          <figure className="pl-photos">
+            <img className="pl-main" loading="lazy" decoding="async" src="./media/places/lakshapana-1.jpg" alt="Forested hills above the tea in Lakshapana" />
+            <img loading="lazy" decoding="async" src="./media/places/lakshapana-2.jpg" alt="Rock cliffs and forest at Lakshapana" />
+            <img loading="lazy" decoding="async" src="./media/places/lakshapana-3.jpg" alt="Tea bushes and trees on a Lakshapana hillside" />
+          </figure>
           <h4>📍 Lakshapana</h4>
           <p>
             Our aunt lives here and makes our kithul jaggery by hand. The treacle comes from farmers we know, collected from
@@ -926,6 +931,11 @@ function Story() {
           </p>
         </div>
         <div>
+          <figure className="pl-photos">
+            <img className="pl-main" loading="lazy" decoding="async" src="./media/places/thanamalwila-1.jpg" alt="Open dry zone fields in Thanamalwila" />
+            <img loading="lazy" decoding="async" src="./media/places/thanamalwila-2.jpg" alt="A village tank in Thanamalwila" />
+            <img loading="lazy" decoding="async" src="./media/places/thanamalwila-3.jpg" alt="Our land in Thanamalwila before the rain" />
+          </figure>
           <h4>📍 Thanamalwila</h4>
           <p>
             We have our own land here, and our grains come from farmers we know personally. Sunny dry zone farmland and village
