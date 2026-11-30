@@ -542,74 +542,6 @@ function Snowfall() {
 }
 
 // Small animated characters that peek over each ready made hamper card.
-function HamperCharm({ id }) {
-  if (id === 'santas-sweet-box') return (
-    <svg className="charm charm-santa" viewBox="0 0 90 90" aria-hidden="true">
-      <g className="santa-body">
-        <g className="santa-wave">
-          <rect x="66" y="50" width="8" height="16" rx="4" fill="#c8202f" />
-          <circle cx="70" cy="47" r="6" fill="#c8202f" />
-          <rect x="64" y="62" width="12" height="5" rx="2.5" fill="#fff" />
-        </g>
-        <circle cx="45" cy="52" r="17" fill="#f6cfae" />
-        <path d="M27 50 Q26 76 45 84 Q64 76 63 50 Q58 62 45 62 Q32 62 27 50Z" fill="#fff" />
-        <ellipse cx="39.5" cy="61" rx="6.5" ry="3.4" fill="#fff" />
-        <ellipse cx="50.5" cy="61" rx="6.5" ry="3.4" fill="#fff" />
-        <circle cx="45" cy="57" r="2.6" fill="#e9887a" />
-        <g className="santa-eyes"><circle cx="39" cy="50" r="2" fill="#2b1a10" /><circle cx="51" cy="50" r="2" fill="#2b1a10" /></g>
-        <circle cx="34.5" cy="56" r="2.6" fill="#f3a39a" opacity=".7" />
-        <circle cx="55.5" cy="56" r="2.6" fill="#f3a39a" opacity=".7" />
-        <g className="santa-hat">
-          <path d="M27 42 Q30 14 52 10 Q66 8 72 22 Q60 18 58 28 L63 42Z" fill="#c8202f" />
-          <circle className="santa-pom" cx="72" cy="22" r="5.5" fill="#fff" />
-        </g>
-        <rect x="24" y="38" width="42" height="9" rx="4.5" fill="#fff" />
-      </g>
-    </svg>
-  )
-  if (id === 'grand-tropicai') return (
-    <svg className="charm charm-tree" viewBox="0 0 90 100" aria-hidden="true">
-      <rect x="40" y="82" width="10" height="12" rx="2" fill="#7a4a24" />
-      <path d="M45 20 L70 52 H20Z" fill="#2f7a3e" />
-      <path d="M45 34 L76 70 H14Z" fill="#276b35" />
-      <path d="M45 50 L82 86 H8Z" fill="#1f5c2c" />
-      <path d="M24 60 Q45 70 66 58 M18 78 Q45 90 72 76" stroke="#e8b964" strokeWidth="1.6" fill="none" opacity=".85" />
-      <g className="tree-lights">
-        <circle cx="36" cy="46" r="3" fill="#e0484f" /><circle cx="54" cy="44" r="3" fill="#e8b964" />
-        <circle cx="30" cy="63" r="3" fill="#e8b964" /><circle cx="48" cy="66" r="3" fill="#7fc8ff" />
-        <circle cx="62" cy="61" r="3" fill="#e0484f" /><circle cx="24" cy="80" r="3" fill="#7fc8ff" />
-        <circle cx="42" cy="84" r="3" fill="#e0484f" /><circle cx="60" cy="80" r="3" fill="#e8b964" />
-      </g>
-      <g className="tree-star"><path d="M45 4 L48.5 12.5 L57.5 12.8 L50.5 18.4 L53 27 L45 22 L37 27 L39.5 18.4 L32.5 12.8 L41.5 12.5Z" fill="#f5c04e" /></g>
-    </svg>
-  )
-  if (id === 'healthy-rehearsal') return (
-    <svg className="charm charm-tea" viewBox="0 0 90 90" aria-hidden="true">
-      <g className="tea-steam" fill="none" stroke="#fbf3e3" strokeWidth="2.4" strokeLinecap="round">
-        <path d="M34 34 Q28 26 34 18 Q40 10 34 2" /><path d="M45 34 Q39 26 45 18 Q51 10 45 2" /><path d="M56 34 Q50 26 56 18 Q62 10 56 2" />
-      </g>
-      <ellipse cx="45" cy="80" rx="32" ry="6" fill="#e9dcc4" />
-      <path d="M17 40 H73 Q72 74 45 76 Q18 74 17 40Z" fill="#fbf3e3" />
-      <path d="M73 46 Q86 46 84 56 Q82 66 70 64" stroke="#fbf3e3" strokeWidth="5" fill="none" />
-      <ellipse cx="45" cy="40" rx="28" ry="5" fill="#c9852f" />
-      <ellipse cx="45" cy="40" rx="28" ry="5" fill="none" stroke="#c9974f" strokeWidth="1.5" />
-      <g className="tea-leaf"><path d="M30 58 Q38 48 48 56 Q40 64 30 58Z" fill="#5fae6a" /><path d="M31 58 Q39 55 46 56" stroke="#2f6b3a" strokeWidth="1" fill="none" /></g>
-    </svg>
-  )
-  return (
-    <svg className="charm charm-drip" viewBox="0 0 90 100" aria-hidden="true">
-      <g className="drip-sparkles" fill="#f5c04e">
-        <path d="M14 18 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" /><path d="M76 30 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z" />
-      </g>
-      <path d="M46 18 L82 4" stroke="#8a5a2b" strokeWidth="6" strokeLinecap="round" />
-      <ellipse cx="38" cy="24" rx="14" ry="11" fill="#b07636" />
-      <path d="M26 20 H50 M25 25 H51 M27 30 H49" stroke="#7a4a1e" strokeWidth="2" />
-      <path d="M30 32 Q38 42 46 32 Q44 40 38 44 Q32 40 30 32Z" fill="#d98e1f" />
-      <path className="drip-drop" d="M38 46 Q31 56 38 60 Q45 56 38 46Z" fill="#e8a020" />
-    </svg>
-  )
-}
-
 function Hampers({ onStart, building }) {
   const pct = Math.round(PRESET_DISCOUNT * 100)
   return (
@@ -659,7 +591,6 @@ function Hampers({ onStart, building }) {
               <article key={h.id} id={`preset-${h.id}`} className="hm-preset">
                 <div className="hm-preset-media">
                   <div className="hm-preset-img"><img src={h.image} alt={`${h.name}: ${items.map((x) => x.p.name).join(', ')}`} loading="lazy" /></div>
-                  <HamperCharm id={h.id} />
                   <h4 className="hm-sticker"><small>{h.emoji} Tropicai</small>{h.name}</h4>
                 </div>
                 <div className="hm-preset-body">
