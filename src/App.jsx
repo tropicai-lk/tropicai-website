@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { FAQ_GROUPS } from './faq.js'
 import { productUrl, COLLECTIONS } from './slugs.js'
-import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, isSoldOut, fmt, fmtPrice } from './data.js'
+import { loadSoldOut } from './stock.js'
+import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, isSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
 
 // Products whose origin story is told in the kithul process section (video + steps).
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
@@ -1130,6 +1131,16 @@ export default function App() {
   const [hampers, setHampers] = useState([])
   const [draft, setDraft] = useState(null)
   const [hamperOpen, setHamperOpen] = useState(false)
+  const [, setStockTick] = useState(0)
+  useEffect(() => {
+    // Apply the last known sold out list straight away, then refresh it from the stock sheet.
+    const cached = loadJSON('tropicai_soldout_v1', null)
+    if (Array.isArray(cached)) { setLiveSoldOut(cached); setStockTick((n) => n + 1) }
+    loadSoldOut().then((ids) => {
+      if (!Array.isArray(ids)) return
+      setLiveSoldOut(ids); saveJSON('tropicai_soldout_v1', ids); setStockTick((n) => n + 1)
+    })
+  }, [])
   useEffect(() => { setHampers(loadJSON(HAMPER_KEY, [])); setDraft(loadJSON(DRAFT_KEY, null)) }, [])
   useEffect(() => { if (loaded.current) saveJSON(HAMPER_KEY, hampers) }, [hampers])
   useEffect(() => { if (loaded.current) saveJSON(DRAFT_KEY, draft) }, [draft])

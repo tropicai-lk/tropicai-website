@@ -222,7 +222,12 @@ export const CHOCOLATE_BOXES = [
 // Sold out switch: put a product id here (e.g. 'soda-mango') to show it as sold out
 // everywhere on the site without removing it. Remove the id when it is back in stock.
 export const SOLD_OUT = []
-export const isSoldOut = (id) => SOLD_OUT.includes(id)
+// Live sold out list from the "Tropicai stock" Google Sheet (Website feed tab), loaded in the browser.
+// Tick Sold out = Yes in the sheet and the shop shows it within minutes, no deploy needed.
+export const STOCK_SHEET_ID = '1Xq9RICNHBlQgL5BZ3lJoe_6ECIE5xGQRGnnfRfOTSYo'
+const LIVE_SOLD = new Set()
+export const setLiveSoldOut = (ids) => { LIVE_SOLD.clear(); ids.forEach((i) => LIVE_SOLD.add(i)) }
+export const isSoldOut = (id) => SOLD_OUT.includes(id) || LIVE_SOLD.has(id)
 
 // Google Analytics 4 measurement ID (looks like 'G-XXXXXXXXXX'). Empty = no tracking.
 export const GA_ID = ''
