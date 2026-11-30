@@ -462,33 +462,49 @@ function Chocolates({ cart, add, open }) {
   )
 }
 
+function Snowfall() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const cv = ref.current
+    if (!cv || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return
+    const ctx = cv.getContext('2d')
+    let w = 0, h = 0, raf = 0, on = false, flakes = []
+    const size = () => {
+      const r = cv.parentElement.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2)
+      w = r.width; h = r.height; cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0)
+      const n = Math.round(Math.min(140, (w * h) / 9000))
+      flakes = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.2 + 0.8, s: Math.random() * 0.6 + 0.3, d: Math.random() * 6.28, o: Math.random() * 0.5 + 0.35 }))
+    }
+    const tick = () => {
+      ctx.clearRect(0, 0, w, h)
+      for (const f of flakes) {
+        f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.35
+        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = `rgba(255,255,255,${f.o})`; ctx.fill()
+      }
+      if (on) raf = requestAnimationFrame(tick)
+    }
+    size()
+    const io = new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) raf = requestAnimationFrame(tick); if (!on) cancelAnimationFrame(raf) })
+    io.observe(cv.parentElement)
+    window.addEventListener('resize', size)
+    return () => { on = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', size) }
+  }, [])
+  return <canvas ref={ref} className="snow" aria-hidden="true" />
+}
+
 function Hampers({ onStart, building }) {
+  const pct = Math.round(PRESET_DISCOUNT * 100)
   return (
-    <section className="hampers" id="hampers">
-      <div className="hm-inner">
-        <div className="hm-art" aria-hidden="true">
-          <img src="./media/hamper-sample.jpg" alt="" />
-          <span className="hm-caption">Sample hamper</span>
-        </div>
-        <div className="hm-text">
-          <p className="eyebrow">Gifting</p>
-          <h2>Create your own hamper</h2>
-          <blockquote className="hm-quote">A healthy hamper isn't just a gift.<br /><em>It's a gesture.</em></blockquote>
-          <p>
-            Anyone can give sweets. Give something that says you care how they live. Real kithul, heritage grains,
-            herbal teas, peanut spreads, Christmas chocolates and ginger bug sodas, hand picked by you and packed by us in a gift box of your choice.
-          </p>
-          <ol className="hm-steps">
-            <li><b>1</b>Start a hamper</li>
-            <li><b>2</b>Tap <em>Add to hamper</em> on anything in the shop</li>
-            <li><b>3</b>Pick a box (from {fmt(MIN_BOX_PRICE)}), add a gift message, and send</li>
-          </ol>
-          <button className="btn primary" onClick={() => onStart(null)}>🎁 {building ? 'Continue your hamper' : 'Start a hamper'}</button>
-        </div>
+    <section className="hampers xmas" id="hampers">
+      <Snowfall />
+      <div className="xmas-lights" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 7) * 0.45}s` }} />)}</div>
+      <div className="hm-head">
+        <p className="eyebrow">✦ Christmas gifting ✦</p>
+        <h2>Christmas hampers</h2>
+        <p>Healthy and festive, in one box. Pick a ready made hamper at <b>{pct}% off</b>, or build your own.</p>
       </div>
       <div className="hm-presets">
-        <h3>Or start from a ready made hamper</h3>
-        <p className="hm-presets-sub">Packed and ready to gift · <b>{Math.round(PRESET_DISCOUNT * 100)}% off</b> every ready made hamper</p>
         <div className="hm-preset-grid">
           {HAMPER_PRESETS.map((h) => {
             const items = h.items.map(([id, vi, q]) => ({ p: ALL_ITEMS.find((x) => x.id === id), vi, q })).filter((x) => x.p)
@@ -498,16 +514,15 @@ function Hampers({ onStart, building }) {
             return (
               <article key={h.id} className="hm-preset">
                 <div className="hm-preset-media">
-                  <img src={h.image} alt={`${h.name}: ${items.map((x) => x.p.name).join(', ')}`} loading="lazy" />
-                  <span className="hm-off">{Math.round(PRESET_DISCOUNT * 100)}% off</span>
+                  <div className="hm-preset-img"><img src={h.image} alt={`${h.name}: ${items.map((x) => x.p.name).join(', ')}`} loading="lazy" /></div>
+                  <h4 className="hm-sticker"><small>{h.emoji} Tropicai</small>{h.name}</h4>
                 </div>
                 <div className="hm-preset-body">
                   <p className="hm-kicker">{count} items</p>
-                  <h4>{h.name}</h4>
                   <p className="hm-tag">{h.tagline}</p>
                   <p className="hm-contents">{h.contents}</p>
                   <div className="hm-preset-foot">
-                    <div className="hm-price"><s>{fmt(total)}</s><strong>{fmt(off)}</strong><small>+ box from {fmt(MIN_BOX_PRICE)}</small></div>
+                    <div className="hm-price"><span className="hm-was"><s>{fmt(total)}</s><em>{pct}% off</em></span><strong>{fmt(off)}</strong><small>+ box from {fmt(MIN_BOX_PRICE)}</small></div>
                     <button className="btn small primary" onClick={() => onStart(h.id)}>Start with this</button>
                   </div>
                 </div>
@@ -515,7 +530,23 @@ function Hampers({ onStart, building }) {
             )
           })}
         </div>
-        <p className="hm-note">You can add or remove anything after you start. The {Math.round(PRESET_DISCOUNT * 100)}% applies while everything in the ready made hamper stays in.</p>
+        <p className="hm-note">Add or remove anything after you start. The {pct}% applies while everything in the ready made hamper stays in.</p>
+      </div>
+      <div className="hm-diy">
+        <div className="hm-art" aria-hidden="true">
+          <img src="./media/hamper-sample.jpg" alt="" loading="lazy" />
+          <span className="hm-caption">Sample hamper</span>
+        </div>
+        <div className="hm-text">
+          <p className="eyebrow">Or make it yours</p>
+          <h3>Create your own hamper</h3>
+          <ol className="hm-steps">
+            <li><b>1</b>Start a hamper</li>
+            <li><b>2</b>Tap <em>Add to hamper</em> on anything in the shop</li>
+            <li><b>3</b>Pick a box (from {fmt(MIN_BOX_PRICE)}), add a gift message, and send</li>
+          </ol>
+          <button className="btn primary" onClick={() => onStart(null)}>🎁 {building ? 'Continue your hamper' : 'Start a hamper'}</button>
+        </div>
       </div>
     </section>
   )

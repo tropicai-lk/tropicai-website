@@ -961,3 +961,77 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
   .hm-preset > .hm-preset-body { padding: 18px; }
   .hm-preset h4 { font-size: 25px; }
 }
+
+/* ===== Christmas hamper landing ===== */
+.hampers.xmas { position: relative; overflow: hidden; padding-top: clamp(80px, 9vw, 120px); color: #f3e9d6;
+  background: radial-gradient(60% 40% at 50% 0%, rgba(201, 151, 79, .22) 0%, transparent 70%), radial-gradient(50% 35% at 0% 100%, rgba(168, 34, 44, .25) 0%, transparent 70%), linear-gradient(180deg, #123323 0%, #0d281b 55%, #0a2016 100%); }
+.hampers.xmas > *:not(.snow):not(.xmas-lights) { position: relative; z-index: 1; }
+.snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.xmas-lights { position: absolute; top: 0; left: 0; right: 0; height: 46px; display: flex; justify-content: space-between; padding: 0 1.5%; z-index: 1; pointer-events: none;
+  background: radial-gradient(120% 60px at 50% -30px, transparent 46px, rgba(243, 233, 214, .25) 47px, transparent 48px) 0 0 / 7.14% 46px repeat-x; }
+.xmas-lights i { width: 9px; height: 13px; margin-top: 14px; border-radius: 50% 50% 45% 45%; background: #e8b964; box-shadow: 0 0 10px 2px rgba(232, 185, 100, .7); animation: twinkle 2.8s ease-in-out infinite; }
+.xmas-lights i:nth-child(4n+1) { background: #e0484f; box-shadow: 0 0 10px 2px rgba(224, 72, 79, .7); margin-top: 20px; }
+.xmas-lights i:nth-child(4n+2) { background: #f7f1e6; box-shadow: 0 0 10px 2px rgba(255, 255, 255, .6); margin-top: 24px; }
+.xmas-lights i:nth-child(4n+3) { background: #5fbf7a; box-shadow: 0 0 10px 2px rgba(95, 191, 122, .6); margin-top: 18px; }
+@keyframes twinkle { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+@media (prefers-reduced-motion: reduce) { .xmas-lights i { animation: none; } }
+@media (max-width: 700px) { .xmas-lights i:nth-child(n+15) { display: none; } }
+
+.hm-head { text-align: center; max-width: 720px; margin: 0 auto 34px; }
+.hm-head .eyebrow { color: #e8b964; letter-spacing: .22em; }
+.hm-head h2 { color: #fbf3e3; font-size: clamp(40px, 5.4vw, 66px); margin: 6px 0 10px; }
+.hm-head p:not(.eyebrow) { color: rgba(243, 233, 214, .82); font-size: 17px; margin: 0; }
+.hm-head b { color: #e8b964; }
+
+.hm-presets { max-width: 1120px; margin: 0 auto; }
+.hm-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 26px; }
+.hm-preset { display: flex; flex-direction: column; min-height: 0; background: #fbf4e6; border: 0; border-radius: 22px; overflow: visible; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7); color: var(--brown); }
+.hm-preset:hover { transform: translateY(-4px); box-shadow: 0 40px 70px -30px rgba(0, 0, 0, .75); }
+.hm-preset-media { position: relative; overflow: visible; }
+.hm-preset-img { aspect-ratio: 3 / 2; overflow: hidden; border-radius: 22px 22px 0 0; background: #123323; }
+.hm-preset-img img { position: static; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s ease; }
+.hm-preset:hover .hm-preset-img img { transform: scale(1.035); }
+.hm-off { top: 14px; left: auto; right: 14px; background: #a8222c; color: #fff; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .5); }
+
+/* gift tag sticker */
+.hm-sticker { position: absolute; left: 18px; bottom: -30px; z-index: 2; margin: 0; max-width: 78%; transform: rotate(-3deg); transform-origin: left center; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .35));
+  font-family: var(--serif); font-weight: 700; font-size: clamp(19px, 2vw, 23px); line-height: 1.05; color: #3b2414;
+  background: #fbf3e3; padding: 11px 18px 11px 34px; border-radius: 0 10px 10px 0;
+  clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); box-shadow: inset 0 0 0 2px #c9974f, inset 0 0 0 4px #fbf3e3, inset 0 0 0 5px rgba(201, 151, 79, .55); }
+.hm-sticker small { display: block; font-family: var(--sans); font-size: 10px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #a8222c; margin-bottom: 3px; }
+.hm-sticker::before { content: ''; position: absolute; left: 13px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #123323; box-shadow: 0 0 0 2px #c9974f; }
+
+.hm-preset > .hm-preset-body { padding: 44px 22px 20px; flex: 1; }
+.hm-kicker { color: #a8222c; }
+.hm-tag { font-size: 18px; color: #3b2414; margin-bottom: 8px; }
+.hm-contents { color: #5d4a3a; }
+.hm-preset-foot { border-top-color: rgba(74, 47, 29, .12); }
+.hm-preset-foot .btn.primary { background: #a8222c; border-color: #a8222c; color: #fff; }
+.hm-preset-foot .btn.primary:hover { background: #8d1b24; }
+.hm-note { color: rgba(243, 233, 214, .65); margin-top: 22px; }
+
+/* build your own */
+.hm-diy { max-width: 1120px; margin: 56px auto 0; display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(24px, 4vw, 56px); align-items: center;
+  padding: clamp(18px, 3vw, 30px); border-radius: 26px; background: rgba(251, 243, 227, .06); border: 1px solid rgba(232, 185, 100, .28); backdrop-filter: blur(2px); }
+.hm-diy .hm-art { box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .7); }
+.hm-diy .eyebrow { color: #e8b964; }
+.hm-diy h3 { color: #fbf3e3; font-size: clamp(28px, 3vw, 40px); margin: 4px 0 16px; }
+.hm-diy .hm-steps li { color: rgba(243, 233, 214, .92); }
+.hm-diy .hm-steps b { background: #e8b964; color: #2a1a0f; }
+.hm-diy .hm-steps em { color: #e8b964; }
+.hm-diy .btn.primary { background: #e8b964; border-color: #e8b964; color: #2a1a0f; }
+.hm-diy .btn.primary:hover { background: #f2c97a; }
+
+@media (max-width: 860px) {
+  .hm-preset-grid { grid-template-columns: 1fr; gap: 34px; }
+  .hm-diy { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .hm-preset-img { aspect-ratio: 3 / 2; }
+  .hm-preset > .hm-preset-body { padding: 42px 18px 18px; }
+  .hm-sticker { left: 14px; max-width: 86%; }
+}
+.hm-preset > .hm-preset-media { padding: 0; }
+.hm-was { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.hm-was s { display: inline; }
+.hm-was em { font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: #a8222c; color: #fff; padding: 3px 8px; border-radius: 999px; }
