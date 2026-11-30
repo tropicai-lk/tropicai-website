@@ -239,3 +239,7 @@ p{margin:0}
 .cup span{display:block;font:600 .62em/1.25 var(--sans);color:var(--brown);text-align:center;margin-top:.3em}
 @media(prefers-reduced-motion:reduce){.plate .b,.g b{animation:none}}
 .cover .logo{width:30%}.cover .pg{gap:.8em}
+
+/* Low memory phones: only the open page and its neighbours are drawn; animations pause on pages you are not looking at */
+.page:not(.on) *,.page:not(.on) *::before,.page:not(.on) *::after{animation-play-state:paused!important}
+.page.gone{visibility:hidden;content-visibility:hidden}

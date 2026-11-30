@@ -37,7 +37,7 @@ function stack(){
   pages.forEach((p,i)=>{
     p.style.zIndex=i<idx?i:N*2-i;
     p.classList.toggle('turned',i<idx);
-    p.classList.toggle('gone',i<idx-1);
+    p.classList.toggle('gone',i<idx-1||i>idx+1);
     p.classList.toggle('on',i===idx);
   });
   ui();
@@ -49,7 +49,8 @@ function go(to){
   if(Math.abs(to-idx)>1){idx=to;stack();return}
   busy=true;
   const p=pages[fwd?idx:to];
-  p.classList.remove('gone'); p.style.zIndex=N*3; p.classList.add('flipping');
+  p.classList.remove('gone');
+  const under=pages[fwd?idx+1:to-1]; if(under) under.classList.remove('gone'); p.style.zIndex=N*3; p.classList.add('flipping');
   requestAnimationFrame(()=>{
     idx=to;
     p.classList.toggle('turned',fwd);
