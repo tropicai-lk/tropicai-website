@@ -614,6 +614,34 @@ function Hampers({ onStart, building }) {
         <h2>Christmas hampers</h2>
         <p>Healthy and festive, in one box. Pick a ready made hamper at <b>{pct}% off</b>, or build your own.</p>
       </div>
+      <div className="hm-diy">
+        <div className="hm-art" aria-hidden="true">
+          <img src="./media/hamper-sample.jpg" alt="" decoding="async" />
+          <span className="hm-caption">Sample hamper</span>
+        </div>
+        <div className="hm-text">
+          <p className="eyebrow">Make it yours</p>
+          <h3>Create your own hamper</h3>
+          <ol className="hm-steps">
+            <li><b>1</b><span>Start a hamper</span></li>
+            <li><b>2</b><span>Tap <em>Add to hamper</em> on anything in the shop</span></li>
+            <li><b>3</b><span>Pick a box (from {fmt(MIN_BOX_PRICE)}), add a gift message, and send</span></li>
+          </ol>
+          <button className="btn primary" onClick={() => onStart(null)}>🎁 {building ? 'Continue your hamper' : 'Start a hamper'}</button>
+        </div>
+      </div>
+      <div className="hm-peek">
+        <p className="hm-peek-title">Or pick one of our <b>4 ready made hampers</b> at {pct}% off</p>
+        <div className="hm-peek-row">
+          {HAMPER_PRESETS.map((h) => (
+            <a key={h.id} href={`#preset-${h.id}`} className="hm-peek-card" onClick={(e) => { e.preventDefault(); document.getElementById(`preset-${h.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
+              <img src={h.image} alt="" decoding="async" />
+              <span><b>{h.name}</b><small>{fmt(Math.round(presetValue(h) * (1 - PRESET_DISCOUNT)))}</small></span>
+            </a>
+          ))}
+        </div>
+        <span className="hm-peek-more" aria-hidden="true">See all 4 below ↓</span>
+      </div>
       <div className="hm-presets">
         <div className="hm-preset-grid">
           {HAMPER_PRESETS.map((h) => {
@@ -622,7 +650,7 @@ function Hampers({ onStart, building }) {
             const total = presetValue(h)
             const off = Math.round(total * (1 - PRESET_DISCOUNT))
             return (
-              <article key={h.id} className="hm-preset">
+              <article key={h.id} id={`preset-${h.id}`} className="hm-preset">
                 <div className="hm-preset-media">
                   <div className="hm-preset-img"><img src={h.image} alt={`${h.name}: ${items.map((x) => x.p.name).join(', ')}`} loading="lazy" /></div>
                   <HamperCharm id={h.id} />
@@ -642,22 +670,6 @@ function Hampers({ onStart, building }) {
           })}
         </div>
         <p className="hm-note">Add or remove anything after you start. The {pct}% applies while everything in the ready made hamper stays in.</p>
-      </div>
-      <div className="hm-diy">
-        <div className="hm-art" aria-hidden="true">
-          <img src="./media/hamper-sample.jpg" alt="" loading="lazy" />
-          <span className="hm-caption">Sample hamper</span>
-        </div>
-        <div className="hm-text">
-          <p className="eyebrow">Or make it yours</p>
-          <h3>Create your own hamper</h3>
-          <ol className="hm-steps">
-            <li><b>1</b>Start a hamper</li>
-            <li><b>2</b>Tap <em>Add to hamper</em> on anything in the shop</li>
-            <li><b>3</b>Pick a box (from {fmt(MIN_BOX_PRICE)}), add a gift message, and send</li>
-          </ol>
-          <button className="btn primary" onClick={() => onStart(null)}>🎁 {building ? 'Continue your hamper' : 'Start a hamper'}</button>
-        </div>
       </div>
     </section>
   )
@@ -1339,10 +1351,36 @@ function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHa
   )
 }
 
+// Land exactly on #section links (QR codes, shared links, menu), even while
+// photos above it are still loading and pushing the page down.
+function useHashLanding() {
+  useEffect(() => {
+    let timers = []
+    let stop = false
+    const halt = () => { stop = true }
+    const land = () => {
+      const id = decodeURIComponent(location.hash.slice(1))
+      const el = id && document.getElementById(id)
+      if (!el) return
+      stop = false
+      timers.forEach(clearTimeout)
+      const go = () => { if (!stop) el.scrollIntoView({ block: 'start', behavior: 'instant' }) }
+      timers = [0, 200, 600, 1200, 2200].map((t) => setTimeout(go, t))
+    }
+    const evs = ['wheel', 'touchstart', 'keydown', 'mousedown']
+    evs.forEach((e) => addEventListener(e, halt, { passive: true }))
+    land()
+    addEventListener('load', () => { if (!stop) land() })
+    addEventListener('hashchange', land)
+    return () => { timers.forEach(clearTimeout); evs.forEach((e) => removeEventListener(e, halt)); removeEventListener('hashchange', land) }
+  }, [])
+}
+
 export default function App() {
   const [cart, setCart] = useState({})
   const loaded = useRef(false)
   useEffect(() => { setCart(loadCart()); loaded.current = true }, [])
+  useHashLanding()
   const [cartOpen, setCartOpen] = useState(false)
   const [modal, setModal] = useState(null)
   const [section, setSection] = useState(null)
