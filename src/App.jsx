@@ -775,6 +775,12 @@ function Process() {
         <li><b>03</b><h4>Treacle</h4><p>Poured off at the right moment, it becomes golden kithul treacle.</p></li>
         <li><b>04</b><h4>Jaggery</h4><p>Cooked further and set in moulds, it becomes kithul jaggery.</p></li>
       </ol>
+      <p className="process-more">
+        Read more in our little story books:{' '}
+        <a href="./book/">Kithul, teas &amp; grains</a><span aria-hidden="true"> · </span>
+        <a href="./book/fizzy/">Ginger bug sodas</a><span aria-hidden="true"> · </span>
+        <a href="./book/treats/">Peanuts &amp; treats</a>
+      </p>
     </section>
   )
 }

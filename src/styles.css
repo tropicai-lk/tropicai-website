@@ -905,3 +905,6 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .size-pill.gone small { text-decoration: none; display: inline; font-size: 10px; font-weight: 800; color: #8a2a22; margin-left: 3px; }
 .size-pill.gone.on { opacity: .8; }
 .size-pill.gone:disabled { cursor: not-allowed; }
+.process-more { text-align: center; margin: 26px auto 0; max-width: 760px; font-size: 14px; color: rgba(247, 241, 230, .65); }
+.process-more a { color: rgba(247, 241, 230, .85); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(247, 241, 230, .35); }
+.process-more a:hover { color: #fff; text-decoration-color: currentColor; }
