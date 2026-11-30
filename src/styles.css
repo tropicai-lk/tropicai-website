@@ -908,3 +908,9 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .process-more { text-align: center; margin: 26px auto 0; max-width: 760px; font-size: 14px; color: rgba(247, 241, 230, .65); }
 .process-more a { color: rgba(247, 241, 230, .85); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(247, 241, 230, .35); }
 .process-more a:hover { color: #fff; text-decoration-color: currentColor; }
+.hd-box-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: #fafafa; margin-bottom: 4px; }
+.hd-box em { font-size: 14px; }
+.hd-boxline { margin-top: -6px; font-size: 14px; color: var(--muted); }
+.hd-boxline strong { font-weight: 700; color: var(--brown); }
+.hd-total { border-top: 1px solid rgba(74, 47, 29, .15); padding-top: 10px; }
+.hd-boxline strong { font-family: var(--sans); font-size: 16px; }

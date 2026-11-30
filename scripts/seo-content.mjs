@@ -268,10 +268,10 @@ export const COLLECTION_SEO = {
   hampers: {
     h1: 'Gift hampers', eyebrow: 'Gifting',
     title: 'Gift Hampers Sri Lanka | Build Your Own Healthy Hamper | Tropicai',
-    desc: 'Build your own healthy gift hamper in Sri Lanka: kithul treacle and jaggery, herbal teas, heritage grains, peanut spreads, Christmas chocolates and ginger bug sodas in a woven cane box. Order on WhatsApp.',
-    intro: "A healthy hamper isn't just a gift. It's a gesture. Start a hamper on our shop, tap Add to hamper on anything you like, pick an open cane box or a cane box with a lid, and add a gift message. Or start from our ready made Kithul Hamper.",
+    desc: 'Build your own healthy gift hamper in Sri Lanka: kithul treacle and jaggery, herbal teas, heritage grains, peanut spreads, Christmas chocolates and ginger bug sodas in a gift box of your choice. Order on WhatsApp.',
+    intro: "A healthy hamper isn't just a gift. It's a gesture. Start a hamper on our shop, tap Add to hamper on anything you like, pick a cane box, a hand woven pan pettiya, a seasonal box or a simple cardboard box, and add a gift message. Or start from our ready made Kithul Hamper.",
     shop: '/#hampers',
-    faqs: [['How do I build a hamper?', 'On the shop, tap Start a hamper, then tap Add to hamper on any product. Choose your cane box, add a gift message and add the hamper to your cart.'], ['How much is the box?', 'We confirm the box price with you on WhatsApp, along with delivery.'], ['Can you deliver it as a gift?', 'Yes. Add who it is for and your message, and we will confirm the delivery details on WhatsApp.']],
+    faqs: [['How do I build a hamper?', 'On the shop, tap Start a hamper, then tap Add to hamper on any product. Choose your box, add a gift message and add the hamper to your cart.'], ['How much is the box?', 'Cane box with lid Rs 1,750, pan pettiya Rs 1,350, seasonal box Rs 1,100, cardboard box Rs 250. The box price is added to your hamper total; delivery is confirmed on WhatsApp.'], ['Can you deliver it as a gift?', 'Yes. Add who it is for and your message, and we will confirm the delivery details on WhatsApp.']],
   },
 }
 

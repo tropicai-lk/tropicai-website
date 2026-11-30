@@ -381,11 +381,14 @@ export const LABELS = {
   'horse-gram': m('labels/horse-gram.jpg'),
 }
 
-// Hamper builder. Box prices are confirmed on WhatsApp until set (price: null).
+// Hamper builder. Box prices (Rs) are added to each hamper's total.
 export const HAMPER_BOXES = [
-  { id: 'cane-lid', name: 'Cane box with lid', blurb: 'Woven cane box with a lid', price: null },
-  { id: 'cane-open', name: 'Open cane box', blurb: 'Open woven cane box, contents on show', price: null },
+  { id: 'cane-lid', name: 'Cane box with lid', blurb: 'Woven cane box with a lid. Our most giftable box.', price: 1750, image: m('boxes/cane-lid.jpg') },
+  { id: 'pan-pettiya', name: 'Pan pettiya', blurb: 'Traditional hand woven pan reed box with a lid.', price: 1350, image: m('boxes/pan-pettiya.jpg') },
+  { id: 'seasonal', name: 'Seasonal box', blurb: 'Smart black gift box with a lid.', price: 1100, image: m('boxes/seasonal.jpg') },
+  { id: 'cardboard', name: 'Cardboard box', blurb: 'Simple white box. Best value.', price: 250, image: m('boxes/cardboard.jpg') },
 ]
+export const MIN_BOX_PRICE = Math.min(...HAMPER_BOXES.map((b) => b.price))
 
 // Ready made hampers. items: [product id, size index, quantity]
 export const HAMPER_PRESETS = [

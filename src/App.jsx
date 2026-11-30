@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { FAQ_GROUPS } from './faq.js'
 import { productUrl, COLLECTIONS } from './slugs.js'
 import { loadSoldOut } from './stock.js'
-import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, isSoldOut, isSizeSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
+import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, MIN_BOX_PRICE, isSoldOut, isSizeSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
 
 // Products whose origin story is told in the kithul process section (video + steps).
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
@@ -476,12 +476,12 @@ function Hampers({ onStart, building }) {
           <blockquote className="hm-quote">A healthy hamper isn't just a gift.<br /><em>It's a gesture.</em></blockquote>
           <p>
             Anyone can give sweets. Give something that says you care how they live. Real kithul, heritage grains,
-            herbal teas, peanut spreads, Christmas chocolates and ginger bug sodas, hand picked by you and packed by us in a woven cane box.
+            herbal teas, peanut spreads, Christmas chocolates and ginger bug sodas, hand picked by you and packed by us in a gift box of your choice.
           </p>
           <ol className="hm-steps">
             <li><b>1</b>Start a hamper</li>
             <li><b>2</b>Tap <em>Add to hamper</em> on anything in the shop</li>
-            <li><b>3</b>Pick a cane box, add a gift message, and send</li>
+            <li><b>3</b>Pick a box (from {fmt(MIN_BOX_PRICE)}), add a gift message, and send</li>
           </ol>
           <button className="btn primary" onClick={() => onStart(null)}>🎁 {building ? 'Continue your hamper' : 'Start a hamper'}</button>
         </div>
@@ -500,7 +500,7 @@ function Hampers({ onStart, building }) {
                   <p>{h.blurb}</p>
                   <ul>{items.map((x) => <li key={x.p.id}>{x.q} × {x.p.name} ({x.p.variants[x.vi].label})</li>)}</ul>
                   <div className="hm-preset-foot">
-                    <span className="price">{fmt(total)} <small>+ box</small></span>
+                    <span className="price">{fmt(total)} <small>+ box from {fmt(MIN_BOX_PRICE)}</small></span>
                     <button className="btn small primary" onClick={() => onStart(h.id)}>Start with this</button>
                   </div>
                 </div>
@@ -523,9 +523,10 @@ function hamperLines(h) {
     })
     .filter((l) => l.item && l.v && l.qty > 0)
 }
-const hamperTotal = (h) => hamperLines(h).reduce((t, l) => t + (l.v.price || 0) * l.qty, 0)
+const hamperItemsTotal = (h) => hamperLines(h).reduce((t, l) => t + (l.v.price || 0) * l.qty, 0)
 const hamperCount = (h) => Object.values(h.items).reduce((a, b) => a + b, 0)
 const boxOf = (h) => HAMPER_BOXES.find((b) => b.id === h.box) || HAMPER_BOXES[0]
+const hamperTotal = (h) => hamperItemsTotal(h) + (boxOf(h).price || 0)
 
 function HamperDrawer({ open, draft, setDraft, onClose, onFinish, onDiscard }) {
   if (!draft) return null
@@ -577,10 +578,10 @@ function HamperDrawer({ open, draft, setDraft, onClose, onFinish, onDiscard }) {
           <div className="hd-boxes">
             {HAMPER_BOXES.map((b) => (
               <button key={b.id} className={draft.box === b.id ? 'hd-box on' : 'hd-box'} onClick={() => setDraft((d) => ({ ...d, box: b.id }))}>
-                <span className="hd-box-ico" aria-hidden="true">🧺</span>
+                <img className="hd-box-img" src={b.image} alt="" loading="lazy" />
                 <strong>{b.name}</strong>
                 <small>{b.blurb}</small>
-                <em>{b.price != null ? fmt(b.price) : 'Price confirmed on WhatsApp'}</em>
+                <em>{fmt(b.price)}</em>
               </button>
             ))}
           </div>
@@ -592,7 +593,15 @@ function HamperDrawer({ open, draft, setDraft, onClose, onFinish, onDiscard }) {
 
           <div className="sub">
             <span>Hamper items</span>
-            <strong>{fmt(hamperTotal(draft))}<small> + box</small></strong>
+            <strong>{fmt(hamperItemsTotal(draft))}</strong>
+          </div>
+          <div className="sub hd-boxline">
+            <span>{boxOf(draft).name}</span>
+            <strong>{fmt(boxOf(draft).price)}</strong>
+          </div>
+          <div className="sub hd-total">
+            <span>Hamper total</span>
+            <strong>{fmt(hamperTotal(draft))}</strong>
           </div>
           <button className={lines.length ? 'btn wa' : 'btn wa disabled'} disabled={!lines.length} onClick={onFinish}>Add hamper to cart</button>
           <p className="hint">You can still add single items to your cart as well.</p>
@@ -999,12 +1008,12 @@ function buildMessage(lines, subtotal, hasRequest, form, hampers = []) {
   hampers.forEach((h, i) => {
     if (lines.length || i > 0) out.push('')
     out.push(`🎁 Hamper ${i + 1}${h.preset ? `: ${h.preset}` : ''}${h.to ? ` (for ${h.to})` : ''}`)
-    out.push(`Box: ${boxOf(h).name}`)
+    out.push(`Box: ${boxOf(h).name} (${fmt(boxOf(h).price)})`)
     hamperLines(h).forEach((l) => out.push(`  • ${l.item.name} (${l.v.label}) x ${l.qty} = ${fmt(l.v.price * l.qty)}`))
     if (h.note) out.push(`Gift message: "${h.note}"`)
-    out.push(`Hamper items: ${fmt(hamperTotal(h))} + box`)
+    out.push(`Hamper total: ${fmt(hamperTotal(h))} (items ${fmt(hamperItemsTotal(h))} + box ${fmt(boxOf(h).price)})`)
   })
-  const extras = [hasRequest ? 'items on request' : '', hampers.length ? (hampers.length > 1 ? 'hamper boxes' : 'hamper box') : ''].filter(Boolean).join(' + ')
+  const extras = hasRequest ? 'items on request' : ''
   out.push('', subtotal === 0 && hasRequest && !hampers.length ? 'Subtotal: prices on request' : `Subtotal: ${fmt(subtotal)}${extras ? ' + ' + extras : ''}`)
   out.push('', `Name: ${form.name || ''}`)
   if (form.phone) out.push(`Phone: ${form.phone}`)
@@ -1076,7 +1085,7 @@ function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHa
                     <span className="ph hamper-ph" aria-hidden="true">🎁</span>
                     <div className="line-info">
                       <strong>Hamper {i + 1}{h.preset ? `: ${h.preset}` : ''}{h.to ? ` for ${h.to}` : ''}</strong>
-                      <small>{boxOf(h).name} · {hamperCount(h)} items</small>
+                      <small>{boxOf(h).name} ({fmt(boxOf(h).price)}) · {hamperCount(h)} items</small>
                       <ul className="hamper-contents">{hamperLines(h).map((l) => <li key={l.key}>{l.qty} × {l.item.name} ({l.v.label})</li>)}</ul>
                       {h.note && <small className="hamper-note">“{h.note}”</small>}
                       <div className="qty">
@@ -1084,16 +1093,16 @@ function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHa
                         <button className="rm" onClick={() => onRemoveHamper(h.uid)}>Remove</button>
                       </div>
                     </div>
-                    <span className="line-price">{fmt(hamperTotal(h))}<small> + box</small></span>
+                    <span className="line-price">{fmt(hamperTotal(h))}<small>incl. box</small></span>
                   </li>
                 ))}
               </ul>
             )}
             <div className="sub">
               <span>Subtotal</span>
-              <strong>{subtotal === 0 && hasRequest && !hampers.length ? <small>Prices on request</small> : <>{fmt(subtotal)}{hasRequest && <small> + items on request</small>}{hampers.length > 0 && <small> + hamper box{hampers.length > 1 ? 'es' : ''}</small>}</>}</strong>
+              <strong>{subtotal === 0 && hasRequest && !hampers.length ? <small>Prices on request</small> : <>{fmt(subtotal)}{hasRequest && <small> + items on request</small>}</>}</strong>
             </div>
-            <p className="note">Delivery charges{hampers.length ? ' and hamper box prices' : ''} are confirmed on WhatsApp.</p>
+            <p className="note">Delivery charges are confirmed on WhatsApp.</p>
 
             <div className="form">
               <label>Your name *<input value={form.name} onChange={set('name')} placeholder="e.g. Nimali Perera" /></label>

@@ -107,7 +107,7 @@ export const FAQ_GROUPS = [
       },
       {
         q: 'Do you make gift hampers?',
-        a: 'Yes. In the Hampers section, tap "Start a hamper" or pick a ready made one, then tap "Add to hamper" on anything in the shop. Choose an open cane box or a cane box with a lid, add a gift message, and add the hamper to your cart. We confirm the box price with you on WhatsApp.',
+        a: 'Yes. In the Hampers section, tap "Start a hamper" or pick a ready made one, then tap "Add to hamper" on anything in the shop. Choose a box: cane box with lid (Rs 1,750), pan pettiya (Rs 1,350), seasonal box (Rs 1,100) or cardboard box (Rs 250). Add a gift message, and add the hamper to your cart. The box price is included in your total.',
       },
     ],
   },
