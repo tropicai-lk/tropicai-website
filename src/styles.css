@@ -864,3 +864,10 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
   .ch-grid .pn-taste { font-size: 9.5px; padding: 4px 8px; }
 }
 @media (max-width: 560px) { .ch-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } .ch-grid > :last-child:nth-child(odd) .pn-img { aspect-ratio: 16 / 9; } }
+@media (min-width: 900px) {
+  .ch-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+  .ch-grid .pn-body { padding: 14px; }
+  .ch-grid .pn-body h3 { font-size: clamp(17px, 1.5vw, 22px); }
+  .ch-grid .pn-blurb { font-size: 13px; }
+  .ch-grid .card-foot { flex-wrap: wrap; gap: 8px; }
+}
