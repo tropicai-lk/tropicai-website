@@ -1245,3 +1245,18 @@ html, body { overflow-x: clip; max-width: 100%; }
   .hm-preset { box-shadow: 0 14px 28px -18px rgba(0, 0, 0, .7); }
   .hm-preset:hover { transform: none; }
 }
+
+/* ===== Phones: plain hamper cards (Safari could not draw the decorated ones) ===== */
+@media (hover: none), (max-width: 860px) {
+  .hampers.xmas { overflow: hidden; }
+  .hm-preset .charm { display: none; }
+  .hm-preset { box-shadow: none; transition: none; }
+  .hm-preset-media { overflow: hidden; border-radius: 22px 22px 0 0; }
+  .hm-preset-img { border-radius: 0; }
+  .hm-preset-img img { transition: none; transform: none !important; }
+  .hm-sticker { position: static; display: block; max-width: none; transform: none; clip-path: none; filter: none;
+    margin: 0; padding: 12px 18px 0; border-radius: 0; background: #fbf4e6; box-shadow: none; font-size: 24px; }
+  .hm-sticker::before { display: none; }
+  .hm-preset > .hm-preset-body { padding-top: 8px; }
+}
+@media (hover: none), (max-width: 860px) { .hm-preset-media { aspect-ratio: auto; } }
