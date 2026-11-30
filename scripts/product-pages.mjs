@@ -310,6 +310,13 @@ export function buildProductPages(dist) {
     urls.push({ loc: SITE + COLLECTIONS[key], priority: '0.9', image: key === 'hampers' ? SITE + '/media/hamper-sample.jpg' : SITE + img((key === 'sodas' ? DRINKS : key === 'peanuts' ? PEANUTS : CHOCOLATES)[0].image) })
   }
   fs.writeFileSync(path.join(dist, '404.html'), notFoundPage())
+  // Story booklets (public/book), reached from QR cards; not in the site menu.
+  for (const [u, im] of [['/book/', '/book/media/stall.jpg'], ['/book/fizzy/', '/book/media/banner-fizzy.jpg'], ['/book/treats/', '/book/media/banner-peanuts.jpg']]) {
+    const f = path.join(dist, u, 'index.html')
+    if (!fs.existsSync(f)) continue
+    urls.push({ loc: SITE + u, priority: '0.6', image: SITE + im })
+    if (GA_ID) { const h = fs.readFileSync(f, 'utf8'); if (!h.includes('googletagmanager')) fs.writeFileSync(f, h.replace('</head>', gaTag() + '\n</head>')) }
+  }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${today}</lastmod><priority>${u.priority}</priority><image:image><image:loc>${u.image}</image:loc></image:image></url>`).join('\n')}
