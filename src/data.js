@@ -393,25 +393,25 @@ export const MIN_BOX_PRICE = Math.min(...HAMPER_BOXES.map((b) => b.price))
 // Ready made hampers. items: [product id, size index, quantity]
 export const HAMPER_PRESETS = [
   {
-    id: 'golden-kithul', name: 'Golden Kithul Christmas', emoji: '🍯',
+    id: 'golden-kithul', tagline: 'The classic Sri Lankan sweet gift.', contents: 'Kithul treacle 450g · Kithul jaggery 450g, both from Lakshapana', name: 'Golden Kithul Christmas', emoji: '🍯',
     blurb: 'Kithul treacle and handmade kithul jaggery from Lakshapana. The classic Sri Lankan sweet gift.',
     items: [['kithul-treacle', 0, 1], ['kithul-jaggery', 0, 1]],
     image: m('hampers/golden-kithul.jpg'),
   },
   {
-    id: 'santas-sweet-box', name: "Santa's Sweet Box", emoji: '🎅',
+    id: 'santas-sweet-box', tagline: 'For everyone with a sweet tooth.', contents: '12 Christmas chocolates · Spicy, chocolate & kithul peanuts · Peanut butter · Peanut chocolate spread · Pineapple ginger bug soda', name: "Santa's Sweet Box", emoji: '🎅',
     blurb: 'A box of 12 Christmas chocolates, three flavoured peanut jars, both spreads and a ginger bug soda.',
     items: [['choc-box-12', 0, 1], ['peanuts-spicy', 0, 1], ['peanuts-chocolate', 0, 1], ['peanuts-kithul', 0, 1], ['peanut-butter', 0, 1], ['peanut-choc-spread', 0, 1], ['soda-pineapple', 0, 1]],
     image: m('hampers/santas-sweet-box.jpg'),
   },
   {
-    id: 'grand-tropicai', name: 'The Grand Tropicai Christmas', emoji: '🎄',
+    id: 'grand-tropicai', tagline: 'Our biggest Christmas gift.', contents: "Everything in Santa's Sweet Box, plus kithul treacle 450g and kithul jaggery 450g", name: 'The Grand Tropicai Christmas', emoji: '🎄',
     blurb: "Everything in Santa's Sweet Box, plus kithul treacle and kithul jaggery. Our biggest Christmas gift.",
     items: [['choc-box-12', 0, 1], ['peanuts-spicy', 0, 1], ['peanuts-chocolate', 0, 1], ['peanuts-kithul', 0, 1], ['peanut-butter', 0, 1], ['peanut-choc-spread', 0, 1], ['soda-pineapple', 0, 1], ['kithul-treacle', 0, 1], ['kithul-jaggery', 0, 1]],
     image: m('hampers/grand-tropicai.jpg'),
   },
   {
-    id: 'healthy-rehearsal', name: 'The Healthy Rehearsal', emoji: '🌿',
+    id: 'healthy-rehearsal', tagline: 'Rehearse now, so January feels easy.', contents: 'Olu haal 250g · Meneri 250g · Beli mal tea 200g · Kithul jaggery. A gentle week of healthier swaps, no pressure.', name: 'The Healthy Rehearsal', emoji: '🌿',
     blurb: 'Try it, no pressure: beli mal tea with jaggery in the morning, olu haal kiribath, meneri instead of white rice. Rehearse now, so January feels easy.',
     // Jaggery is 2 slabs (450g) until a 250g jaggery size is on the site.
     items: [['water-lily-rice', 2, 1], ['meneri-rice', 2, 1], ['bael-flower', 1, 1], ['kithul-jaggery', 0, 1]],

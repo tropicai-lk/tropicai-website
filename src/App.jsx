@@ -488,21 +488,26 @@ function Hampers({ onStart, building }) {
       </div>
       <div className="hm-presets">
         <h3>Or start from a ready made hamper</h3>
-        <p className="hm-presets-sub">{Math.round(PRESET_DISCOUNT * 100)}% off every ready made hamper</p>
+        <p className="hm-presets-sub">Packed and ready to gift · <b>{Math.round(PRESET_DISCOUNT * 100)}% off</b> every ready made hamper</p>
         <div className="hm-preset-grid">
           {HAMPER_PRESETS.map((h) => {
             const items = h.items.map(([id, vi, q]) => ({ p: ALL_ITEMS.find((x) => x.id === id), vi, q })).filter((x) => x.p)
+            const count = items.reduce((t, x) => t + x.q, 0)
             const total = presetValue(h)
             const off = Math.round(total * (1 - PRESET_DISCOUNT))
             return (
               <article key={h.id} className="hm-preset">
-                <img src={h.image} alt={`${h.name}: ${items.map((x) => x.p.name).join(', ')}`} loading="lazy" />
+                <div className="hm-preset-media">
+                  <img src={h.image} alt={`${h.name}: ${items.map((x) => x.p.name).join(', ')}`} loading="lazy" />
+                  <span className="hm-off">{Math.round(PRESET_DISCOUNT * 100)}% off</span>
+                </div>
                 <div className="hm-preset-body">
-                  <h4>{h.emoji} {h.name}</h4>
-                  <p>{h.blurb}</p>
-                  <ul>{items.map((x) => <li key={x.p.id}>{x.q > 1 ? `${x.q} × ` : ''}{x.p.name} <span>({x.p.variants[x.vi].label})</span></li>)}</ul>
+                  <p className="hm-kicker">{count} items</p>
+                  <h4>{h.name}</h4>
+                  <p className="hm-tag">{h.tagline}</p>
+                  <p className="hm-contents">{h.contents}</p>
                   <div className="hm-preset-foot">
-                    <div className="price"><s>{fmt(total)}</s> {fmt(off)}<small>+ box from {fmt(MIN_BOX_PRICE)}</small></div>
+                    <div className="hm-price"><s>{fmt(total)}</s><strong>{fmt(off)}</strong><small>+ box from {fmt(MIN_BOX_PRICE)}</small></div>
                     <button className="btn small primary" onClick={() => onStart(h.id)}>Start with this</button>
                   </div>
                 </div>
