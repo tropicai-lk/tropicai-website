@@ -335,7 +335,7 @@ export const BENEFITS = {
     ],
   },
   'water-lily-rice': {
-    subtitle: 'Olu haal, a traditional Sri Lankan superfood',
+    subtitle: 'Olu haal, a traditional Sri Lankan heritage food',
     infographic: m('benefits/water-lily.jpg'),
     items: [
       b('A wholesome rice swap', ['A traditional alternative to white rice', 'Light yet filling']),
@@ -343,7 +343,7 @@ export const BENEFITS = {
       b('Village heritage', ['Gathered by hand from ancient village tanks', 'A rare, treasured dry zone food']),
       b('Light on the stomach', ['Light yet filling', 'Easy to cook']),
       b('Easy to enjoy', ['Cook like rice or add to salads', 'A nutty, satisfying bite']),
-      b('Nourishing', ['Plant protein and fibre', 'Naturally gluten free']),
+      b('Naturally gluten free', ['A seed, not a grain', 'Suits gluten free cooking']),
     ],
   },
   'kithul-treacle': {
