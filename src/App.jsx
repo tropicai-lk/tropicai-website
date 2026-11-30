@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { FAQ_GROUPS } from './faq.js'
-import { productUrl } from './slugs.js'
-import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, fmt, fmtPrice } from './data.js'
+import { productUrl, COLLECTIONS } from './slugs.js'
+import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, isSoldOut, fmt, fmtPrice } from './data.js'
 
 // Products whose origin story is told in the kithul process section (video + steps).
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
 
 // True while a customer is building a hamper: Add buttons then add to the hamper.
+const track = (name, params = {}) => { try { if (typeof window !== 'undefined' && window.gtag) window.gtag('event', name, params) } catch { /* ignore */ } }
 const HamperCtx = createContext(false)
 const HAMPER_KEY = 'tropicai_hampers_v1'
 const DRAFT_KEY = 'tropicai_hamper_draft_v1'
@@ -266,7 +267,7 @@ function ProductCard({ p, qty, onAdd, onOpen }) {
   const [vi, setVi] = useState(0)
   const v = p.variants[vi]
   return (
-    <article className="card">
+    <article className={isSoldOut(p.id) ? 'card sold' : 'card'}>
       <div className="card-media">
         <button className="card-img" onClick={() => onOpen(p)} aria-label={`View ${p.name}`}>
           <ProductImage p={p} />
@@ -290,9 +291,11 @@ function ProductCard({ p, qty, onAdd, onOpen }) {
         {BENEFITS[p.id] && <button className="benefit-link" onClick={() => onOpen(p, 'benefits')}>See health benefits →</button>}
         <div className="card-foot">
           <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
+          {isSoldOut(p.id) ? <button className="btn small soldout-btn" disabled>Sold out</button> : (
           <button className={building ? 'btn small primary to-hamper' : 'btn small primary'} onClick={() => onAdd(p.id, vi)}>
             {building ? '🎁 Add to hamper' : v.price == null ? (qty ? `Asked (${qty}) +` : 'Ask +') : qty ? `Added (${qty}) +` : 'Add to cart'}
           </button>
+          )}
         </div>
       </div>
     </article>
@@ -380,7 +383,7 @@ function PeanutCard({ p, qty, onAdd, onOpen }) {
   const building = useContext(HamperCtx)
   const v = p.variants[0]
   return (
-    <article className="pn-card">
+    <article className={isSoldOut(p.id) ? 'pn-card sold' : 'pn-card'}>
       <button className="pn-img" onClick={() => onOpen(p)} aria-label={`View ${p.name}`}>
         <img src={p.image} alt={p.name} loading="lazy" />
         <span className={`pn-taste ${p.taste.toLowerCase()}`}>{p.taste}</span>
@@ -390,7 +393,9 @@ function PeanutCard({ p, qty, onAdd, onOpen }) {
         <p className="pn-blurb">{p.blurb}</p>
         <div className="card-foot">
           <span className="price">{fmt(v.price)} <small>/ {v.label}</small></span>
+          {isSoldOut(p.id) ? <button className="btn small soldout-btn" disabled>Sold out</button> : (
           <button className={building ? 'btn small primary to-hamper' : 'btn small primary'} onClick={() => onAdd(p.id, 0)}>{building ? '🎁 Add to hamper' : qty ? `Added (${qty}) +` : 'Add to cart'}</button>
+          )}
         </div>
       </div>
     </article>
@@ -593,7 +598,7 @@ function FizzyCard({ p, qty, onAdd, onOpen }) {
   const [vi, setVi] = useState(0)
   const v = p.variants[vi]
   return (
-    <article className="fz-card" style={{ '--accent': p.accent }}>
+    <article className={isSoldOut(p.id) ? 'fz-card sold' : 'fz-card'} style={{ '--accent': p.accent }}>
       <button className="fz-img" onClick={() => onOpen(p)} aria-label={`View ${p.name}`}>
         <img className="fz-shot" src={p.shot} alt={`Tropicai ${p.name}, naturally sparkling ginger bug soda`} loading="lazy" />
       </button>
@@ -604,9 +609,11 @@ function FizzyCard({ p, qty, onAdd, onOpen }) {
         <p className="fz-blurb">{p.blurb}</p>
         <div className="card-foot">
           <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
+          {isSoldOut(p.id) ? <button className="btn small soldout-btn" disabled>Sold out</button> : (
           <button className={building ? 'btn small fz-btn to-hamper' : 'btn small fz-btn'} onClick={() => onAdd(p.id, vi)}>
             {building ? '🎁 Add to hamper' : v.price == null ? (qty ? `Asked (${qty}) +` : 'Ask +') : qty ? `Added (${qty}) +` : 'Add to cart'}
           </button>
+          )}
         </div>
       </div>
     </article>
@@ -847,6 +854,10 @@ function Contact() {
           {PRODUCTS.filter((p) => productUrl(p.id)).map((p) => (
             <a key={p.id} href={productUrl(p.id)}>{p.name}</a>
           ))}
+          <a href={COLLECTIONS.sodas}>Ginger bug sodas</a>
+          <a href={COLLECTIONS.peanuts}>Flavoured peanuts &amp; spreads</a>
+          <a href={COLLECTIONS.chocolates}>Christmas chocolates</a>
+          <a href={COLLECTIONS.hampers}>Gift hampers</a>
         </div>
       </nav>
       <p className="copy">© {new Date().getFullYear()} Tropicai. Made with care in Sri Lanka.</p>
@@ -911,7 +922,9 @@ function Modal({ p, section, onClose, onAdd, qty }) {
           <div className="tags">{p.tags.map((t) => <span key={t}>{t}</span>)}</div>
           <div className="card-foot">
             <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
+            {isSoldOut(p.id) ? <button className="btn soldout-btn" disabled>Sold out for now</button> : (
             <button className="btn primary" onClick={() => onAdd(p.id, vi)}>{building ? '🎁 Add to hamper' : v.price == null ? 'Ask about this' : qty ? `Add another (${qty})` : 'Add to cart'}</button>
+            )}
           </div>
           {PROCESS_ORIGIN.includes(p.id) && (
             <div className="jump">
@@ -1089,6 +1102,7 @@ function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHa
               target="_blank"
               rel="noreferrer"
               aria-disabled={!ready}
+              onClick={() => { if (ready) track('generate_lead', { method: 'whatsapp_cart', currency: 'LKR', value: subtotal, hampers: hampers.length }) }}
             >
               <WaIcon /> Send order on WhatsApp
             </a>
@@ -1111,7 +1125,7 @@ export default function App() {
   const [modal, setModal] = useState(null)
   const [section, setSection] = useState(null)
   const [certOpen, setCertOpen] = useState(false)
-  const openModal = (p, sec = null) => { setSection(sec); setModal(p) }
+  const openModal = (p, sec = null) => { setSection(sec); setModal(p); track('view_item', { items: [{ item_id: p.id, item_name: p.name }] }) }
   const [toast, setToast] = useState('')
   const [hampers, setHampers] = useState([])
   const [draft, setDraft] = useState(null)
@@ -1124,7 +1138,7 @@ export default function App() {
     const preset = HAMPER_PRESETS.find((h) => h.id === presetId)
     if (draft && !preset) { setHamperOpen(true); return }
     const items = {}
-    if (preset) preset.items.forEach(([id, vi, q]) => { items[keyOf(id, vi)] = q })
+    if (preset) preset.items.forEach(([id, vi, q]) => { if (!isSoldOut(id)) items[keyOf(id, vi)] = q })
     setDraft({ uid: Date.now().toString(36), items, box: HAMPER_BOXES[0].id, to: '', note: '', preset: preset ? preset.name : '' })
     if (preset) setHamperOpen(true)
     else {
@@ -1149,6 +1163,10 @@ export default function App() {
   const count = useMemo(() => Object.values(cart).reduce((a, b) => a + b, 0) + hampers.length, [cart, hampers])
   const add = (id, vi = 0) => {
     const k = keyOf(id, vi)
+    const it0 = ALL_ITEMS.find((p) => p.id === id)
+    if (isSoldOut(id)) { flash(`${it0.name} is sold out right now`); return }
+    const v0 = it0.variants[vi] || {}
+    track(draft ? 'add_to_hamper' : 'add_to_cart', { currency: 'LKR', value: v0.price || 0, items: [{ item_id: id, item_name: it0.name, item_variant: v0.label, price: v0.price || 0, quantity: 1 }] })
     if (draft) {
       setDraft((d) => ({ ...d, items: { ...d.items, [k]: (d.items[k] || 0) + 1 } }))
       const it = ALL_ITEMS.find((p) => p.id === id)

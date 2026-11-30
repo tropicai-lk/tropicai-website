@@ -177,5 +177,103 @@ export const SEO = {
   },
 }
 
+
+// Newer ranges. `eyebrow` replaces the default "From <origin>, Sri Lanka" line.
+const SODA = (fruit, extra) => ({
+  eyebrow: 'Fizzy Corner · Ginger bug soda',
+  title: `${fruit} Ginger Bug Soda | Naturally Fizzy, No Sugar Added | Tropicai Sri Lanka`,
+  desc: `${fruit} ginger bug soda made in Sri Lanka. Real ${fruit.toLowerCase()} and fresh ginger, naturally fermented for a gentle fizz and sweetened with bee honey. No sugar added. Order on WhatsApp.`,
+  also: 'A naturally fermented ginger bug soda.',
+  origin: 'Made in small batches by Tropicai in Sri Lanka. A ginger bug, a living starter grown from fresh ginger, ferments real fruit until it turns naturally sparkling. No carbonation machine, no sugar added: we sweeten with bee honey.',
+  uses: ['Serve chilled straight from the fridge', 'Pour over ice with fresh mint', 'A better fizzy drink for parties and lunch boxes', 'Open slowly over a sink: the fizz is natural'],
+  good: ['Naturally fermented fizz', 'Real fruit and fresh ginger', 'No sugar added, sweetened with bee honey', 'Made in small batches'],
+  faqs: [
+    ['What is a ginger bug soda?', 'A ginger bug is a living starter made from fresh ginger. We ferment it with real fruit, and the fizz comes naturally from the fermentation instead of a carbonation machine.'],
+    ['How should I store it?', 'Keep it in the fridge and enjoy it chilled. Because it is naturally fizzy, open the bottle slowly.'],
+  ],
+  ...extra,
+})
+const JAR = (extra) => ({
+  eyebrow: 'Thanamalwila peanuts · Made by Tropicai',
+  origin: 'We start with red skinned peanuts grown on our own land and by farmers we know in Thanamalwila, then roast and flavour them ourselves in small batches.',
+  faqs: [['Do they contain allergens?', 'Yes. All our peanut products contain peanuts. Please do not order them for anyone with a peanut allergy.']],
+  ...extra,
+})
+
+export const SEO_MORE = {
+  'soda-pineapple': SODA('Pineapple', { intro: 'Ripe pineapple and fresh ginger, slowly fermented into a bright, tangy sparkle. Our most tropical bottle, in 375ml and 200ml.' }),
+  'soda-mango': SODA('Mango', { intro: 'Juicy ripe mango meets a gentle ginger fizz. Smooth, golden and lightly tangy.' }),
+  'soda-pomegranate': SODA('Pomegranate', { intro: 'Ruby pomegranate with a crisp ginger finish. Tart, elegant and beautifully pink.' }),
+  'soda-sweet-orange': SODA('Sweet Orange', { intro: 'Green skinned Sri Lankan sweet orange, zesty and refreshing, with a lively ginger kick.' }),
+  'soda-watermelon': SODA('Watermelon', { intro: 'Fresh watermelon, light and thirst quenching, with a soft natural fizz. A hot day essential.' }),
+  'soda-lime': SODA('Lime', { intro: 'Zesty Sri Lankan lime and fresh ginger, sharp, bright and naturally fizzy.' }),
+  'peanuts-chocolate': JAR({
+    title: 'Chocolate Coated Peanuts (100g Jar) | Thanamalwila Peanuts | Tropicai',
+    desc: 'Roasted Thanamalwila peanuts coated in rich chocolate, in a 100g jar. A sweet Sri Lankan snack for kids and grown ups. Order on WhatsApp.',
+    also: 'Chocolate peanuts in a 100g jar.', intro: 'Roasted Thanamalwila peanuts coated in rich chocolate. A sweet treat for kids and grown ups alike.',
+    uses: ['A sweet snack with tea or coffee', 'Lunch box and movie night treat', 'Sprinkle over ice cream', 'A small gift in a hamper'], good: ['Our own Thanamalwila peanuts', 'Roasted in small batches', 'Handy 100g jar'] }),
+  'peanuts-kithul': JAR({
+    title: 'Kithul Glazed Peanuts (100g Jar) | Sri Lankan Kithul & Peanuts | Tropicai',
+    desc: 'Thanamalwila peanuts glazed with Lakshapana kithul treacle for a smoky caramel crunch. 100g jar. Order on WhatsApp from Tropicai.',
+    also: 'Kithul peanuts in a 100g jar.', intro: 'Roasted Thanamalwila peanuts glazed with our own Lakshapana kithul treacle for a smoky, caramel crunch.',
+    uses: ['Snack straight from the jar', 'Crush over curd and kithul', 'Add crunch to salads and granola', 'A Sri Lankan gift for friends abroad'], good: ['Glazed with our own kithul treacle', 'Two Tropicai origins in one jar', 'Handy 100g jar'] }),
+  'peanuts-classic': JAR({
+    title: 'Classic Roasted Peanuts (100g Jar) | Thanamalwila | Tropicai',
+    desc: 'Simply roasted Thanamalwila peanuts, nothing else. 100g jar of pure Sri Lankan peanut flavour. Order on WhatsApp.',
+    also: 'Roasted peanuts in a 100g jar.', intro: 'Simply roasted, nothing else. Pure Thanamalwila peanut flavour for purists.',
+    uses: ['A plain, wholesome snack', 'Chop into salads, noodles and stir fries', 'Mix with dried fruit for a trail mix'], good: ['Just roasted peanuts', 'Nothing added', 'Handy 100g jar'] }),
+  'peanuts-spicy': JAR({
+    title: 'Spicy Peanuts (100g Jar) | Sri Lankan Chilli Peanuts | Tropicai',
+    desc: 'Thanamalwila peanuts tossed in Sri Lankan chilli spices. Hot, crunchy and addictive. 100g jar. Order on WhatsApp.',
+    also: 'Chilli spiced peanuts in a 100g jar.', intro: 'Roasted Thanamalwila peanuts tossed in Sri Lankan chilli spices. Hot, crunchy and seriously addictive.',
+    uses: ['With an evening cup of tea', 'A party and bites snack', 'Sprinkle over rice and curry for crunch'], good: ['Sri Lankan chilli spices', 'Our own Thanamalwila peanuts', 'Handy 100g jar'] }),
+  'peanut-butter': JAR({
+    title: 'Peanut Butter, No Sugar Added (250g) | Sweetened with Bee Honey | Tropicai',
+    desc: 'Sri Lankan peanut butter made from roasted Thanamalwila peanuts with a touch of bee honey. No sugar added. 250g jar. Order on WhatsApp.',
+    also: 'Natural peanut butter in a 250g jar.', intro: 'Our own roasted Thanamalwila peanuts blended smooth with a touch of bee honey. No sugar added.',
+    uses: ['Spread on toast, roti or apples', 'Blend into smoothies', 'Stir into satay sauces and noodles', 'Swirl through porridge'], good: ['No sugar added', 'Sweetened with bee honey', 'Made from our own peanuts', '250g jar'],
+    faqs: [['Does it have added sugar?', 'No. It is sweetened with a little bee honey only.'], ['Do they contain allergens?', 'Yes. It contains peanuts.']] }),
+  'peanut-choc-spread': JAR({
+    title: 'Peanut Chocolate Spread, No Sugar Added (250g) | Tropicai Sri Lanka',
+    desc: 'Roasted Thanamalwila peanuts, cocoa and bee honey blended smooth. No sugar added. A natural chocolate spread from Sri Lanka, 250g jar.',
+    also: 'Peanut and cocoa spread in a 250g jar.', intro: 'Roasted peanuts, cocoa and bee honey, blended smooth. No sugar added.',
+    uses: ['On pancakes, hoppers and bread', 'With sliced banana or apple', 'As a dip for fruit'], good: ['No sugar added', 'Sweetened with bee honey', 'Made from our own peanuts', '250g jar'],
+    faqs: [['Does it have added sugar?', 'No. It is sweetened with bee honey only.'], ['Do they contain allergens?', 'Yes. It contains peanuts.']] }),
+}
+
+// Collection pages (src/slugs.js COLLECTIONS holds their URLs).
+export const COLLECTION_SEO = {
+  sodas: {
+    h1: 'Ginger bug sodas', eyebrow: 'Fizzy Corner',
+    title: 'Ginger Bug Soda Sri Lanka | Naturally Fizzy Fruit Sodas, No Sugar Added | Tropicai',
+    desc: 'Naturally fermented ginger bug sodas made in Sri Lanka: pineapple, mango, pomegranate, sweet orange, watermelon and lime. No sugar added, sweetened with bee honey. Order on WhatsApp.',
+    intro: 'Real fruit and fresh ginger, fermented with a living ginger bug until they turn naturally sparkling. No carbonation machine and no sugar added: we sweeten our sodas with bee honey. Six flavours, made in small batches in Sri Lanka.',
+    shop: '/#fizzy', faqs: SODA('x').faqs,
+  },
+  peanuts: {
+    h1: 'Flavoured peanuts & peanut spreads', eyebrow: 'From Thanamalwila',
+    title: 'Flavoured Peanuts & Peanut Butter Sri Lanka | Thanamalwila Peanuts | Tropicai',
+    desc: 'Chocolate, kithul, classic and spicy peanuts in 100g jars, plus peanut butter and peanut chocolate spread with no sugar added. Made from Thanamalwila peanuts. Order on WhatsApp.',
+    intro: 'Red skinned peanuts from our own land in Thanamalwila, roasted and flavoured by us in small batches. Four flavours in 100g jars, plus two smooth spreads sweetened with bee honey and no sugar added.',
+    shop: '/#peanuts', faqs: JAR({}).faqs,
+  },
+  chocolates: {
+    h1: 'Christmas chocolates', eyebrow: 'Christmas · Limited season',
+    title: 'Christmas Chocolates Sri Lanka | Handmade Kithul Chocolates | Tropicai',
+    desc: 'Handcrafted Christmas chocolates: kithul treacle, kithul jaggery, cardamom and peanut centred dark chocolates plus Christmas shapes. Rs 100 a piece, boxes of 6 and 12. Order on WhatsApp.',
+    intro: 'Handcrafted dark chocolates made with Lakshapana kithul and Thanamalwila peanuts. Pick single pieces at Rs 100, or save with a festive box of 6 or 12. Perfect on their own or in a Tropicai hamper.',
+    shop: '/#chocolates',
+    faqs: [['Do they contain allergens?', 'They contain peanuts and may contain traces. Please let us know about allergies before ordering.'], ['How should I store them?', 'Keep them below 25 °C, away from sunlight.'], ['Can I choose the mix in a box?', 'Yes. Tell us your favourites on WhatsApp. A box of 12 has no more than 2 of any kind.']],
+  },
+  hampers: {
+    h1: 'Gift hampers', eyebrow: 'Gifting',
+    title: 'Gift Hampers Sri Lanka | Build Your Own Healthy Hamper | Tropicai',
+    desc: 'Build your own healthy gift hamper in Sri Lanka: kithul treacle and jaggery, herbal teas, heritage grains, peanut spreads, Christmas chocolates and ginger bug sodas in a woven cane box. Order on WhatsApp.',
+    intro: "A healthy hamper isn't just a gift. It's a gesture. Start a hamper on our shop, tap Add to hamper on anything you like, pick an open cane box or a cane box with a lid, and add a gift message. Or start from our ready made Kithul Hamper.",
+    shop: '/#hampers',
+    faqs: [['How do I build a hamper?', 'On the shop, tap Start a hamper, then tap Add to hamper on any product. Choose your cane box, add a gift message and add the hamper to your cart.'], ['How much is the box?', 'We confirm the box price with you on WhatsApp, along with delivery.'], ['Can you deliver it as a gift?', 'Yes. Add who it is for and your message, and we will confirm the delivery details on WhatsApp.']],
+  },
+}
+
 // Order used for internal links and the sitemap (hero products first).
 export const ORDER = ['kithul-jaggery', 'kithul-treacle', 'bael-flower', 'ranawara', 'water-lily-rice', 'meneri-rice', 'kithul-flour', 'finger-millet', 'beli-pieces', 'peanuts', 'mung-beans', 'horse-gram']

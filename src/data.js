@@ -219,6 +219,14 @@ export const CHOCOLATE_BOXES = [
     variants: [{ label: 'box of 12', price: 1000 }], image: ch('mix.jpg'), category: 'chocolates',
     blurb: 'A bigger mix, no more than 2 of any kind.', tags: ['Mixed box'] },
 ]
+// Sold out switch: put a product id here (e.g. 'soda-mango') to show it as sold out
+// everywhere on the site without removing it. Remove the id when it is back in stock.
+export const SOLD_OUT = []
+export const isSoldOut = (id) => SOLD_OUT.includes(id)
+
+// Google Analytics 4 measurement ID (looks like 'G-XXXXXXXXXX'). Empty = no tracking.
+export const GA_ID = ''
+
 export const ALL_ITEMS = [...PRODUCTS, ...MORE_PRODUCTS, ...PEANUTS, ...SPREADS, ...CHOCOLATES, ...CHOCOLATE_BOXES, ...DRINKS]
 
 export const fmt = (n) => 'Rs ' + n.toLocaleString('en-LK')

@@ -894,3 +894,10 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .mnav-group a { display: block; padding: 10px 0; font-size: 17px; font-weight: 600; color: var(--brown); text-decoration: none; border-bottom: 1px solid rgba(74, 47, 29, .08); }
 @media (max-width: 900px) { .burger { display: inline-flex; } }
 @media (min-width: 901px) { .mnav { display: none; } }
+
+/* ===== Sold out ===== */
+.sold img { filter: grayscale(.55) opacity(.8); }
+.soldout-btn { background: #e9dfd0 !important; color: #8a2a22 !important; cursor: not-allowed; font-weight: 800; }
+.sold .card-media, .sold .pn-img, .sold .fz-media { position: relative; }
+.sold::before { content: 'Sold out'; position: absolute; z-index: 3; margin: 12px; padding: 5px 12px; border-radius: 999px; background: #8a2a22; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.card.sold, .pn-card.sold, .fz-card.sold { position: relative; }

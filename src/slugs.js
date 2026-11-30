@@ -12,5 +12,25 @@ export const SLUGS = {
   peanuts: 'peanuts',
   'mung-beans': 'mung-beans',
   'horse-gram': 'horse-gram-kollu',
+  'soda-pineapple': 'pineapple-ginger-bug-soda',
+  'soda-mango': 'mango-ginger-bug-soda',
+  'soda-pomegranate': 'pomegranate-ginger-bug-soda',
+  'soda-sweet-orange': 'sweet-orange-ginger-bug-soda',
+  'soda-watermelon': 'watermelon-ginger-bug-soda',
+  'soda-lime': 'lime-ginger-bug-soda',
+  'peanuts-chocolate': 'chocolate-peanuts',
+  'peanuts-kithul': 'kithul-glazed-peanuts',
+  'peanuts-classic': 'classic-roasted-peanuts',
+  'peanuts-spicy': 'spicy-peanuts',
+  'peanut-butter': 'peanut-butter',
+  'peanut-choc-spread': 'peanut-chocolate-spread',
 }
 export const productUrl = (id) => (SLUGS[id] ? `/products/${SLUGS[id]}/` : null)
+
+// Collection pages at the site root.
+export const COLLECTIONS = {
+  sodas: '/ginger-bug-soda/',
+  peanuts: '/flavoured-peanuts/',
+  chocolates: '/christmas-chocolates/',
+  hampers: '/hampers/',
+}

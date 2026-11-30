@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server'
 import App from './App.jsx'
-import { PRODUCTS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, DRINKS, SOCIAL, GOOD_MARKET_URL, WHATSAPP_NUMBER } from './data.js'
+import { PRODUCTS, PEANUTS, SPREADS, isSoldOut, CHOCOLATES, CHOCOLATE_BOXES, DRINKS, SOCIAL, GOOD_MARKET_URL, WHATSAPP_NUMBER } from './data.js'
 import { FAQ } from './faq.js'
 import { productUrl } from './slugs.js'
 
@@ -45,7 +45,7 @@ export function structuredData() {
       item.offers = {
         '@type': 'AggregateOffer', priceCurrency: 'LKR',
         lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length,
-        availability: 'https://schema.org/InStock', seller: { '@id': SITE + '/#tropicai' },
+        availability: isSoldOut(p.id) ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', seller: { '@id': SITE + '/#tropicai' },
       }
     }
     return item
