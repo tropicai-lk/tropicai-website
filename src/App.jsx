@@ -71,30 +71,59 @@ function SocialLinks({ className = '' }) {
   )
 }
 
+const NAV_GROUPS = [
+  { label: 'Shop', links: [['#shop', 'Kithul, grains & herbal'], ['#fizzy', 'Fizzy Corner'], ['#peanuts', 'Peanuts & spreads'], ['#chocolates', 'Christmas chocolates']] },
+  { label: 'Gifting', links: [['#hampers', 'Hampers']] },
+  { label: 'About', links: [['#story', 'Our story'], ['#process', 'Process'], ['#faq', 'FAQ'], ['#contact', 'Contact']] },
+]
+
 function Header({ count, onCart }) {
+  const [menu, setMenu] = useState(false)
   return (
+    <>
     <header className="header">
       <a href="#top" className="brand">
         <Logo size={42} />
         <img className="wordmark-img" src="./media/logo-wordmark.png" alt="Tropicai" />
       </a>
       <nav className="nav">
-        <a href="#shop">Shop</a>
-        <a href="#fizzy">Fizzy Corner</a>
-        <a href="#peanuts">Peanuts</a>
-        <a href="#chocolates">Chocolates</a>
+        <div className="nav-dd">
+          <a href="#shop" className="nav-top">Shop <span className="caret" aria-hidden="true">▾</span></a>
+          <div className="nav-menu">
+            <a href="#shop"><span aria-hidden="true">🌾</span>Kithul, grains &amp; herbal<small>Farm direct harvest</small></a>
+            <a href="#fizzy"><span aria-hidden="true">🫧</span>Fizzy Corner<small>Ginger bug sodas</small></a>
+            <a href="#peanuts"><span aria-hidden="true">🥜</span>Peanuts &amp; spreads<small>Roasted, flavoured jars</small></a>
+            <a href="#chocolates"><span aria-hidden="true">🍫</span>Christmas chocolates<small>Limited season</small></a>
+          </div>
+        </div>
         <a href="#hampers">Hampers</a>
-        <a href="#story">Our Story</a>
-        <a href="#process">Process</a>
+        <div className="nav-dd">
+          <a href="#story" className="nav-top">Our Story <span className="caret" aria-hidden="true">▾</span></a>
+          <div className="nav-menu">
+            <a href="#story"><span aria-hidden="true">👨‍🌾</span>Who grew it<small>The farmers and us</small></a>
+            <a href="#process"><span aria-hidden="true">🍯</span>Process<small>How kithul is made</small></a>
+          </div>
+        </div>
         <a href="#faq">FAQ</a>
         <a href="#contact">Contact</a>
-      </nav>
+      </nav>      <button className="burger" onClick={() => setMenu(true)} aria-label="Open menu"><span /><span /><span /></button>
       <button className="cart-btn" onClick={onCart} aria-label="Open cart">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 7h12l-1 13H7L6 7Z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
         <span>Cart</span>
         {count > 0 && <b className="badge">{count}</b>}
       </button>
     </header>
+      <div className={menu ? 'scrim show' : 'scrim'} onClick={() => setMenu(false)} />
+      <aside className={menu ? 'mnav open' : 'mnav'} aria-hidden={!menu}>
+        <button className="x" onClick={() => setMenu(false)} aria-label="Close menu">×</button>
+        {NAV_GROUPS.map((g) => (
+          <div key={g.label} className="mnav-group">
+            <p>{g.label}</p>
+            {g.links.map(([href, label]) => <a key={href} href={href} onClick={() => setMenu(false)}>{label}</a>)}
+          </div>
+        ))}
+      </aside>
+    </>
   )
 }
 
