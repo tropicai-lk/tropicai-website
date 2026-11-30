@@ -34,11 +34,18 @@ function LazyLoopVideo({ src, ...rest }) {
     const el = ref.current
     if (!el || !('IntersectionObserver' in window)) { setOn(true); return }
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setOn(true); el.play && el.play().catch(() => {}) } else if (el.pause) el.pause()
+      if (e.isIntersecting) { setOn(true); if (el.src) el.play().catch(() => {}) } else if (el.pause) el.pause()
     }, { rootMargin: '200px' })
     io.observe(el)
     return () => io.disconnect()
   }, [])
+  useEffect(() => {
+    // iPhone Safari only autoplays when the video is truly muted (React does not write the muted attribute)
+    const el = ref.current
+    if (!on || !el) return
+    el.muted = true; el.defaultMuted = true; el.setAttribute('muted', ''); el.setAttribute('playsinline', '')
+    el.play().catch(() => {})
+  }, [on])
   return <video ref={ref} src={on ? src : undefined} autoPlay muted loop playsInline preload="none" {...rest} />
 }
 
