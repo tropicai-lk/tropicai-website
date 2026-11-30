@@ -192,7 +192,34 @@ export const SPREADS = [
   },
 ]
 
-export const ALL_ITEMS = [...PRODUCTS, ...MORE_PRODUCTS, ...PEANUTS, ...SPREADS, ...DRINKS]
+const ch = (x) => `./media/chocolates/${x}`
+const piece = [{ label: '1 piece', price: 100 }]
+export const CHOCOLATES = [
+  { id: 'choc-kithul-treacle', name: 'Kithul Treacle Chocolate', short: 'Kithul Treacle', emoji: '🍯', taste: 'Centered',
+    variants: piece, image: ch('kithul-treacle.jpg'), category: 'chocolates', origin: 'Lakshapana',
+    blurb: 'Dark chocolate with a soft centre of our Lakshapana kithul treacle.', tags: ['Kithul centre', 'Handmade'] },
+  { id: 'choc-kithul-jaggery', name: 'Kithul Jaggery Chocolate', short: 'Kithul Jaggery', emoji: '🍫', taste: 'Centered',
+    variants: piece, image: ch('kithul-jaggery.jpg'), category: 'chocolates', origin: 'Lakshapana',
+    blurb: 'Dark chocolate filled with handmade kithul jaggery. Smoky, caramel sweet.', tags: ['Jaggery centre', 'Handmade'] },
+  { id: 'choc-cardamom', name: 'Cardamom Chocolate', short: 'Cardamom', emoji: '🌿', taste: 'Centered',
+    variants: piece, image: ch('cardamom.jpg'), category: 'chocolates',
+    blurb: 'Dark chocolate with a fragrant Sri Lankan cardamom centre.', tags: ['Cardamom centre', 'Handmade'] },
+  { id: 'choc-peanut', name: 'Peanut Chocolate', short: 'Peanut', emoji: '🥜', taste: 'Coated',
+    variants: piece, image: ch('peanut.jpg'), category: 'chocolates', origin: 'Thanamalwila',
+    blurb: 'Thanamalwila peanuts coated in dark chocolate.', tags: ['Peanut coated', 'Handmade'] },
+  { id: 'choc-shapes', name: 'Christmas Shape Chocolate', short: 'Christmas Shapes', emoji: '🎄', taste: 'Dark',
+    variants: piece, image: ch('shapes.jpg'), category: 'chocolates',
+    blurb: 'Pure dark chocolate moulded as Santa, snowman, tree, stocking, candy cane or gift. Tell us your pick on WhatsApp.', tags: ['Dark chocolate', 'Christmas'] },
+]
+export const CHOCOLATE_BOXES = [
+  { id: 'choc-box-6', name: 'Christmas Chocolate Box of 6', short: 'Box of 6', emoji: '🎁', taste: 'Save Rs 100',
+    variants: [{ label: 'box of 6', price: 500 }], image: ch('shapes.jpg'), category: 'chocolates',
+    blurb: 'A festive mix of our flavours and Christmas shapes.', tags: ['Mixed box'] },
+  { id: 'choc-box-12', name: 'Christmas Chocolate Box of 12', short: 'Box of 12', emoji: '🎁', taste: 'Save Rs 200',
+    variants: [{ label: 'box of 12', price: 1000 }], image: ch('mix.jpg'), category: 'chocolates',
+    blurb: 'A bigger mix, no more than 2 of any kind.', tags: ['Mixed box'] },
+]
+export const ALL_ITEMS = [...PRODUCTS, ...MORE_PRODUCTS, ...PEANUTS, ...SPREADS, ...CHOCOLATES, ...CHOCOLATE_BOXES, ...DRINKS]
 
 export const fmt = (n) => 'Rs ' + n.toLocaleString('en-LK')
 export const fmtPrice = (n) => (n == null ? 'Price on request' : fmt(n))

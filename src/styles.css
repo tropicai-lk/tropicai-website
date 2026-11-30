@@ -839,3 +839,28 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 @media (max-width: 560px) { .hb-long { display: none; } .hamper-bar { padding-left: 16px; gap: 10px; } }
 .hb-text { flex: 1 1 auto; min-width: 0; }
 @media (max-width: 560px) { .hamper-bar { width: calc(100vw - 24px); justify-content: space-between; } }
+
+/* ===== Christmas chocolates ===== */
+.chocolates { background: radial-gradient(60% 60% at 10% 0%, rgba(176, 30, 40, .35) 0%, transparent 70%), radial-gradient(50% 60% at 95% 90%, rgba(30, 110, 60, .3) 0%, transparent 70%), linear-gradient(180deg, #17110c, #0d0906); color: #f6ead4; }
+.chocolates .section-head h2 { color: #e8b964; }
+.chocolates .eyebrow { color: #e05a5a; }
+.chocolates .pn-card { background: #1d1611; border: 1px solid rgba(232, 185, 100, .35); color: #f6ead4; }
+.chocolates .pn-card h3 { color: #e8b964; }
+.chocolates .pn-blurb { color: #cdbda4; }
+.chocolates .pn-card .price { color: #f6ead4; }
+.chocolates .pn-card .price small { color: #b9a688; }
+.chocolates .pn-card .btn.primary { background: #a8222c; color: #fff; }
+.chocolates .pn-taste { background: #e8b964; color: #1d1611; }
+.chocolates .pn-spreads .pn-taste { background: #a8222c; color: #fff; }
+.chocolates .pn-spreads-head h3 { color: #e8b964; }
+.chocolates .pn-spreads-head p, .chocolates .pn-note { color: #cdbda4; }
+.ch-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+@media (max-width: 560px) {
+  .ch-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ch-grid .pn-body { padding: 12px; }
+  .ch-grid .pn-body h3 { font-size: 17px; }
+  .ch-grid .pn-blurb { font-size: 12.5px; }
+  .ch-grid .card-foot { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ch-grid .pn-taste { font-size: 9.5px; padding: 4px 8px; }
+}
+@media (max-width: 560px) { .ch-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } .ch-grid > :last-child:nth-child(odd) .pn-img { aspect-ratio: 16 / 9; } }

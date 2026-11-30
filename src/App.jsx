@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { FAQ_GROUPS } from './faq.js'
 import { productUrl } from './slugs.js'
-import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, fmt, fmtPrice } from './data.js'
+import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, fmt, fmtPrice } from './data.js'
 
 // Products whose origin story is told in the kithul process section (video + steps).
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
@@ -82,6 +82,7 @@ function Header({ count, onCart }) {
         <a href="#shop">Shop</a>
         <a href="#fizzy">Fizzy Corner</a>
         <a href="#peanuts">Peanuts</a>
+        <a href="#chocolates">Chocolates</a>
         <a href="#hampers">Hampers</a>
         <a href="#story">Our Story</a>
         <a href="#process">Process</a>
@@ -392,6 +393,31 @@ function Peanuts({ cart, add, open }) {
   )
 }
 
+function Chocolates({ cart, add, open }) {
+  return (
+    <section className="peanuts chocolates" id="chocolates">
+      <div className="pn-inner">
+        <div className="section-head">
+          <p className="eyebrow">Christmas · Limited season</p>
+          <h2>Christmas chocolates</h2>
+          <p>Handcrafted and 100% natural, made with Lakshapana kithul and Thanamalwila peanuts. {fmt(100)} a piece, or save with a box. Perfect for your hamper.</p>
+        </div>
+        <div className="pn-grid ch-grid">
+          {CHOCOLATES.map((p) => <PeanutCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
+        </div>
+        <div className="pn-spreads-head">
+          <h3>Gift boxes</h3>
+          <p>Mixed for you · Tell us any favourites on WhatsApp</p>
+        </div>
+        <div className="pn-grid pn-spreads">
+          {CHOCOLATE_BOXES.map((p) => <PeanutCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
+        </div>
+        <p className="pn-note">⚠️ Contains peanuts · may contain traces. Store below 25 °C.</p>
+      </div>
+    </section>
+  )
+}
+
 function Hampers({ onStart, building }) {
   return (
     <section className="hampers" id="hampers">
@@ -406,7 +432,7 @@ function Hampers({ onStart, building }) {
           <blockquote className="hm-quote">A healthy hamper isn't just a gift.<br /><em>It's a gesture.</em></blockquote>
           <p>
             Anyone can give sweets. Give something that says you care how they live. Real kithul, heritage grains,
-            herbal teas, peanut spreads and ginger bug sodas, hand picked by you and packed by us in a woven cane box.
+            herbal teas, peanut spreads, Christmas chocolates and ginger bug sodas, hand picked by you and packed by us in a woven cane box.
           </p>
           <ol className="hm-steps">
             <li><b>1</b>Start a hamper</li>
@@ -1123,6 +1149,7 @@ export default function App() {
         <Shop cart={cart} add={add} open={openModal} />
         <Peanuts cart={cart} add={add} open={openModal} />
         <FizzyCorner cart={cart} add={add} open={openModal} />
+        <Chocolates cart={cart} add={add} open={openModal} />
         <Hampers onStart={startHamper} building={!!draft} />
         <Story />
         <Process />
