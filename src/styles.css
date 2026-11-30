@@ -1035,3 +1035,51 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.1; 
 .hm-was { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
 .hm-was s { display: inline; }
 .hm-was em { font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: #a8222c; color: #fff; padding: 3px 8px; border-radius: 999px; }
+
+/* ===== Animated hamper charms ===== */
+.hm-preset-grid { row-gap: 52px; padding-top: 22px; }
+.charm { position: absolute; top: -44px; right: 20px; width: 82px; height: auto; z-index: 3; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); overflow: visible; }
+.charm * { transform-box: fill-box; }
+/* Santa */
+.santa-body { transform-origin: 50% 100%; animation: santaBob 2.6s ease-in-out infinite; }
+.santa-wave { transform-origin: 50% 100%; animation: santaWave 1.3s ease-in-out infinite; }
+.santa-pom { transform-origin: 0% 100%; animation: pomSwing 1.6s ease-in-out infinite; }
+.santa-hat { transform-origin: 20% 100%; animation: hatTilt 2.6s ease-in-out infinite; }
+.santa-eyes { transform-origin: 50% 50%; animation: blink 4.2s infinite; }
+@keyframes santaBob { 0%, 100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(-5px) rotate(2deg) } }
+@keyframes santaWave { 0%, 100% { transform: rotate(-18deg) } 50% { transform: rotate(22deg) } }
+@keyframes pomSwing { 0%, 100% { transform: rotate(-12deg) } 50% { transform: rotate(14deg) } }
+@keyframes hatTilt { 0%, 100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1) } 95% { transform: scaleY(.1) } }
+/* Tree */
+.charm-tree { width: 78px; top: -50px; }
+.tree-star { transform-origin: 50% 55%; animation: starGlow 2.4s ease-in-out infinite; }
+.tree-lights circle { animation: twinkle 1.8s ease-in-out infinite; }
+.tree-lights circle:nth-child(2n) { animation-delay: .6s; }
+.tree-lights circle:nth-child(3n) { animation-delay: 1.2s; }
+@keyframes starGlow { 0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 2px #f5c04e) } 50% { transform: scale(1.18) rotate(12deg); filter: drop-shadow(0 0 8px #ffd56b) } }
+/* Tea */
+.tea-steam path { animation: steam 2.8s ease-in-out infinite; opacity: 0; }
+.tea-steam path:nth-child(2) { animation-delay: .9s; }
+.tea-steam path:nth-child(3) { animation-delay: 1.8s; }
+.tea-leaf { transform-origin: 0% 50%; animation: leafSway 3s ease-in-out infinite; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(8px) scaleY(.8) } 30% { opacity: .9 } 100% { opacity: 0; transform: translateY(-10px) scaleY(1.1) } }
+@keyframes leafSway { 0%, 100% { transform: rotate(-6deg) } 50% { transform: rotate(6deg) } }
+/* Treacle drip */
+.charm-drip { top: -48px; }
+.drip-drop { transform-origin: 50% 0%; animation: drip 2.4s cubic-bezier(.5, 0, .9, .6) infinite; }
+.drip-pool { transform-origin: 50% 50%; animation: pool 2.4s ease-out infinite; }
+.drip-sparkles path { transform-origin: 50% 50%; animation: sparkle 2s ease-in-out infinite; }
+.drip-sparkles path:nth-child(2) { animation-delay: 1s; }
+@keyframes drip { 0% { transform: translateY(0) scale(.2); opacity: 0 } 25% { transform: translateY(0) scale(1); opacity: 1 } 70% { transform: translateY(30px) scale(1); opacity: 1 } 78%, 100% { transform: translateY(34px) scale(.6, .3); opacity: 0 } }
+@keyframes pool { 0%, 70% { transform: scale(.85) } 80% { transform: scale(1.1) } 100% { transform: scale(.85) } }
+@keyframes sparkle { 0%, 100% { opacity: .2; transform: scale(.6) rotate(0) } 50% { opacity: 1; transform: scale(1.1) rotate(45deg) } }
+@media (prefers-reduced-motion: reduce) { .charm * { animation: none !important; } }
+@media (max-width: 520px) { .charm { width: 70px; right: 14px; top: -38px; } .charm-tree { width: 66px; top: -42px; } }
+.hm-preset-grid { row-gap: 70px; padding-top: 48px; }
+.charm { top: -66px; }
+.charm-tree { top: -72px; }
+.charm-drip { top: -62px; }
+.charm-tea { top: -58px; }
+@media (max-width: 860px) { .hm-preset-grid { row-gap: 70px; } }
+@media (max-width: 520px) { .charm { top: -56px; } .charm-tree { top: -60px; } .charm-drip { top: -52px; } .charm-tea { top: -50px; } }
