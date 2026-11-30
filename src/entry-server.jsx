@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server'
 import App from './App.jsx'
-import { PRODUCTS, PEANUTS, SPREADS, DRINKS, SOCIAL, GOOD_MARKET_URL, WHATSAPP_NUMBER } from './data.js'
+import { PRODUCTS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, DRINKS, SOCIAL, GOOD_MARKET_URL, WHATSAPP_NUMBER } from './data.js'
 import { FAQ } from './faq.js'
 import { productUrl } from './slugs.js'
 
@@ -29,7 +29,7 @@ export function structuredData() {
     currenciesAccepted: 'LKR',
     sameAs: [SOCIAL.instagram.url, SOCIAL.tiktok.url, SOCIAL.facebook.url, GOOD_MARKET_URL],
   }
-  const products = [...PRODUCTS, ...PEANUTS, ...SPREADS, ...DRINKS].map((p) => {
+  const products = [...PRODUCTS, ...PEANUTS, ...SPREADS, ...CHOCOLATES, ...CHOCOLATE_BOXES, ...DRINKS].map((p) => {
     const prices = p.variants.map((v) => v.price).filter((x) => x != null)
     const item = {
       '@type': 'Product',

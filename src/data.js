@@ -345,6 +345,10 @@ export const LABELS = {
   'kithul-flour': m('labels/kithul-flour.jpg'),
   ranawara: m('labels/ranawara.jpg'),
   'finger-millet': m('labels/kurakkan.jpg'),
+  peanuts: m('labels/peanuts.jpg'),
+  'beli-pieces': m('labels/beli-pieces.jpg'),
+  'mung-beans': m('labels/mung-beans.jpg'),
+  'horse-gram': m('labels/horse-gram.jpg'),
 }
 
 // Hamper builder. Box prices are confirmed on WhatsApp until set (price: null).
