@@ -9,6 +9,13 @@ const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
 
 // True while a customer is building a hamper: Add buttons then add to the hamper.
 const track = (name, params = {}) => { try { if (typeof window !== 'undefined' && window.gtag) window.gtag('event', name, params) } catch { /* ignore */ } }
+const BinIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
+  </svg>
+)
+const ORDER_KEY = 'tropicai_order_v1'
+const whenText = (t) => { try { return new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) } catch { return '' } }
 const HamperCtx = createContext(false)
 const HAMPER_KEY = 'tropicai_hampers_v1'
 const DRAFT_KEY = 'tropicai_hamper_draft_v1'
@@ -747,7 +754,7 @@ function HamperDrawer({ open, draft, setDraft, onClose, onFinish, onDiscard }) {
           </div>
           <button className={lines.length ? 'btn wa' : 'btn wa disabled'} disabled={!lines.length} onClick={onFinish}>Add hamper to cart</button>
           <p className="hint">You can still add single items to your cart as well.</p>
-          <button className="clear" onClick={onDiscard}>Discard this hamper</button>
+          <button className="clear" onClick={onDiscard}><BinIcon /> Discard this hamper</button>
         </div>
       </aside>
     </>
@@ -1167,7 +1174,7 @@ function buildMessage(lines, subtotal, hasRequest, form, hampers = []) {
   return out.join('\n')
 }
 
-function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHamper, onRemoveHamper }) {
+function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHamper, onRemoveHamper, order = {}, onSent, onConfirmSent, onKeepCart, onReorder }) {
   const [form, setForm] = useState({ name: '', phone: '', method: 'delivery', address: '', notes: '' })
   const lines = Object.entries(cart)
     .map(([key, qty]) => {
@@ -1198,11 +1205,39 @@ function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHa
         {lines.length === 0 && hampers.length === 0 ? (
           <div className="empty">
             <Logo size={64} />
-            <p>Your cart is empty.</p>
-            <a href="#shop" className="btn primary" onClick={onClose}>Browse products</a>
+            {order.justSent ? (
+              <>
+                <p className="thanks"><b>Thank you!</b> We will reply on WhatsApp to confirm your order, delivery and payment.</p>
+              </>
+            ) : <p>Your cart is empty.</p>}
+            {order.last && (
+              <div className="last-order">
+                <p className="lo-h">Your last order <span>{whenText(order.last.at)}{order.last.total ? ` · ${fmt(order.last.total)}` : ''}</span></p>
+                <details>
+                  <summary>See what you ordered</summary>
+                  <pre>{order.last.message}</pre>
+                </details>
+                <div className="lo-btns">
+                  <a className="btn small ghost" href={order.last.waUrl} target="_blank" rel="noreferrer"><WaIcon /> Send it again</a>
+                  {order.last.snapshot && <button className="btn small ghost" onClick={onReorder}>Order the same again</button>}
+                </div>
+              </div>
+            )}
+            <a href="#shop" className="btn primary" onClick={onClose}>{order.last ? 'Keep shopping' : 'Browse products'}</a>
           </div>
         ) : (
           <div className="drawer-body">
+            {order.pending && (
+              <div className="sent-check" role="status">
+                <p className="sent-q">✅ Did your order go through on WhatsApp?</p>
+                <p className="sent-sub">You opened WhatsApp at {whenText(order.pending.at)}. Once you have pressed send there, start a fresh cart. We keep a copy of this order for you.</p>
+                <div className="sent-btns">
+                  <button className="btn small primary" onClick={onConfirmSent}>Yes, it's sent. Clear my cart</button>
+                  <button className="btn small ghost" onClick={onKeepCart}>Not yet, keep it</button>
+                </div>
+                <a className="sent-again" href={order.pending.waUrl} target="_blank" rel="noreferrer">Open WhatsApp again</a>
+              </div>
+            )}
             <ul className="lines">
               {lines.map(({ key, item, v, qty }) => (
                 <li key={key}>
@@ -1272,14 +1307,14 @@ function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHa
               target="_blank"
               rel="noreferrer"
               aria-disabled={!ready}
-              onClick={() => { if (ready) track('generate_lead', { method: 'whatsapp_cart', currency: 'LKR', value: subtotal, hampers: hampers.length }) }}
+              onClick={() => { if (ready) { track('generate_lead', { method: 'whatsapp_cart', currency: 'LKR', value: subtotal, hampers: hampers.length }); onSent && onSent({ at: Date.now(), message, waUrl, total: subtotal }) } }}
             >
               <WaIcon /> Send order on WhatsApp
             </a>
             {!ready && <p className="hint">Add your name{form.method === 'delivery' ? ' and address' : ''} to send the order.</p>}
             <p className="hint">Opens WhatsApp to {WHATSAPP_DISPLAY} with your order filled in. Just tap send.</p>
             <a className="review-link" href={REVIEW_URL} target="_blank" rel="noopener noreferrer">Ordered from us before? <b>Leave a Google review ★</b></a>
-            <button className="clear" onClick={clear}>Clear cart</button>
+            <button className="clear" onClick={clear}><BinIcon /> Clear cart</button>
           </div>
         )}
       </aside>
@@ -1301,6 +1336,16 @@ export default function App() {
   const [draft, setDraft] = useState(null)
   const [hamperOpen, setHamperOpen] = useState(false)
   const [boxNotice, setBoxNotice] = useState(null)
+  // Sent order flow: pending = opened WhatsApp, waiting for the customer to confirm; last = copy of the last confirmed order.
+  const [order, setOrder] = useState({})
+  useEffect(() => { const o = loadJSON(ORDER_KEY, {}); setOrder({ pending: o.pending || null, last: o.last || null }) }, [])
+  useEffect(() => { if (loaded.current) saveJSON(ORDER_KEY, { pending: order.pending || null, last: order.last || null }) }, [order])
+  useEffect(() => {
+    // When they come back from WhatsApp, open the cart so they can confirm.
+    const back = () => { if (document.visibilityState === 'visible' && order.pending && !order.asked) { setCartOpen(true); setOrder((o) => ({ ...o, asked: true })) } }
+    document.addEventListener('visibilitychange', back)
+    return () => document.removeEventListener('visibilitychange', back)
+  }, [order])
   const [, setStockTick] = useState(0)
   useEffect(() => {
     // Apply the last known sold out list straight away, then refresh it from the stock sheet.
@@ -1393,7 +1438,12 @@ export default function App() {
       )}
       <Modal p={modal} section={section} qty={modal && qtyOf(cart, modal.id)} onClose={() => setModal(null)} onAdd={add} />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setQty={setQty} clear={() => { setCart({}); setHampers([]) }}
-        hampers={hampers} onEditHamper={editHamper} onRemoveHamper={(uid) => setHampers((hs) => hs.filter((x) => x.uid !== uid))} />
+        hampers={hampers} onEditHamper={editHamper} onRemoveHamper={(uid) => setHampers((hs) => hs.filter((x) => x.uid !== uid))}
+        order={order}
+        onSent={(o) => setOrder((x) => ({ ...x, pending: { ...o, snapshot: { cart, hampers } }, asked: false, justSent: false }))}
+        onConfirmSent={() => { setOrder((x) => ({ last: x.pending, pending: null, justSent: true })); setCart({}); setHampers([]) }}
+        onKeepCart={() => setOrder((x) => ({ ...x, pending: null }))}
+        onReorder={() => { const sn = order.last && order.last.snapshot; if (sn) { setCart(sn.cart || {}); setHampers((sn.hampers || []).map((h) => ({ ...h, uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }))); setOrder((x) => ({ ...x, justSent: false })); flash('Your last order is back in the cart') } }} />
       <HamperDrawer open={hamperOpen} draft={draft} setDraft={setDraft} onClose={() => setHamperOpen(false)} onFinish={finishHamper}
         onDiscard={() => { setDraft(null); setHamperOpen(false); flash('Hamper discarded') }} />
       {boxNotice && draft && (

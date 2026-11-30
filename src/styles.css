@@ -1105,3 +1105,23 @@ html, body { overflow-x: clip; max-width: 100%; }
 .hampers.xmas { overflow: hidden; overflow: clip; }
 .snow { position: fixed; top: 0; left: 0; right: auto; bottom: auto; width: 100vw; height: 100vh; inset: 0 auto auto 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity .4s; }
 .hampers.xmas > .hm-head, .hampers.xmas > .hm-presets, .hampers.xmas > .hm-diy { position: relative; z-index: 1; }
+
+/* ===== Discard buttons: thin red pills ===== */
+.clear { display: flex; align-items: center; gap: 6px; width: fit-content; margin: 18px auto 0; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(179, 38, 30, .45); background: rgba(179, 38, 30, .05); color: #b3261e; font-size: 12.5px; font-weight: 700; text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s; }
+.clear:hover, .clear:focus-visible { background: rgba(179, 38, 30, .12); border-color: #b3261e; }
+
+/* ===== Order sent check + last order ===== */
+.sent-check { margin: 0 0 16px; padding: 14px 14px 12px; border-radius: 14px; background: #eef7ee; border: 1px solid #9fd0a4; }
+.sent-q { margin: 0 0 4px; font-weight: 800; color: #1f5c2c; font-size: 15px; }
+.sent-sub { margin: 0 0 10px; font-size: 13px; color: #3d5a42; line-height: 1.45; }
+.sent-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sent-btns .btn.primary { background: #1fa855; border-color: #1fa855; color: #fff; }
+.sent-again { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #1f5c2c; }
+.thanks { max-width: 300px; text-align: center; line-height: 1.5; }
+.last-order { width: 100%; margin: 8px 0 18px; padding: 14px; border-radius: 14px; background: #fffaf2; border: 1px solid rgba(176, 122, 52, .3); text-align: left; }
+.lo-h { margin: 0 0 6px; font-weight: 800; color: var(--brown); font-size: 14.5px; }
+.lo-h span { display: block; font-weight: 600; font-size: 12.5px; color: var(--muted); }
+.last-order details summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+.last-order pre { white-space: pre-wrap; font-size: 12px; background: #f6efe2; padding: 10px; border-radius: 10px; max-height: 220px; overflow: auto; }
+.lo-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.lo-btns .btn svg { width: 15px; height: 15px; }
