@@ -871,7 +871,9 @@ function Contact() {
             <a key={p.id} href={productUrl(p.id)}>{p.name}</a>
           ))}
           <a href={COLLECTIONS.sodas}>Ginger bug sodas</a>
-          <a href={COLLECTIONS.peanuts}>Flavoured peanuts &amp; spreads</a>
+          <a href={COLLECTIONS.peanuts}>Flavoured peanuts</a>
+          <a href={productUrl('peanut-butter')}>Peanut butter</a>
+          <a href={productUrl('peanut-choc-spread')}>Chocolate spread</a>
           <a href={COLLECTIONS.chocolates}>Christmas chocolates</a>
           <a href={COLLECTIONS.hampers}>Gift hampers</a>
         </div>
