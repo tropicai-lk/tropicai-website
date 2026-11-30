@@ -65,6 +65,8 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key==='PageUp') go(idx-1);
   if(e.key==='Escape') toc.classList.remove('open');
 });
+pages.forEach((p,i)=>{const n=p.querySelector('.num');if(n)n.textContent=i});
+document.querySelectorAll('[data-gosec]').forEach(a=>{const s=secs.find(x=>x.name===a.dataset.gosec);if(s){a.dataset.go=s.start;a.href='#page-'+s.start}});
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();go(+a.dataset.go)}));
 
 const book=document.getElementById('book');
