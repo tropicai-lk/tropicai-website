@@ -27,6 +27,21 @@ const keyOf = (id, vi) => `${id}::${vi}`
 const parseKey = (k) => { const [id, vi] = k.split('::'); return { id, vi: Number(vi) || 0 } }
 const qtyOf = (cart, id) => Object.entries(cart).reduce((s, [k, q]) => (parseKey(k).id === id ? s + q : s), 0)
 
+function LazyLoopVideo({ src, ...rest }) {
+  const ref = useRef(null)
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !('IntersectionObserver' in window)) { setOn(true); return }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setOn(true); el.play && el.play().catch(() => {}) } else if (el.pause) el.pause()
+    }, { rootMargin: '200px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return <video ref={ref} src={on ? src : undefined} autoPlay muted loop playsInline preload="none" {...rest} />
+}
+
 function ProductImage({ p, className }) {
   if (!p.image) return <div className={`img-ph ${className || ''}`}><Logo size={72} /><span>{p.name}</span></div>
   return <img className={className} src={p.image} alt={`Tropicai ${p.name}${p.sinhala ? ` (${p.sinhala})` : ''} from ${p.origin}, Sri Lanka`} style={{ objectPosition: p.focus || 'center' }} loading="lazy" />
@@ -187,6 +202,8 @@ function Banner() {
   const swiped = useRef(false)
   const n = slides.length
   const go = (k) => setI((k + n) % n)
+  const [seen, setSeen] = useState(() => new Set([0, 1]))
+  useEffect(() => { setSeen((x) => (x.has(i) && x.has((i + 1) % n) ? x : new Set([...x, i, (i + 1) % n]))) }, [i, n])
   useEffect(() => {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (paused || reduce) return
@@ -215,7 +232,7 @@ function Banner() {
               <div className={`bn-tiles t${s.tiles.length}`}>
                 {s.tiles.map((t, j) => (
                   <div key={j} className="bn-tile" style={{ '--d': `${j * 70}ms` }}>
-                    <img src={t.src} alt="" style={{ objectPosition: t.focus || 'center' }} />
+                    {seen.has(k) && <img src={t.src} alt="" decoding="async" fetchPriority={k === 0 && j === 0 ? 'high' : undefined} style={{ objectPosition: t.focus || 'center' }} />}
                     {t.name && <span>{t.name}</span>}
                   </div>
                 ))}
@@ -242,7 +259,7 @@ function Intro({ onViewCert }) {
   return (
     <section className="intro">
       <div className="gm-hero gm-wide" id="good-market">
-        <img src="./media/good-market-seal.png" alt="Good Market Approved seal" />
+        <img loading="lazy" decoding="async" src="./media/good-market-seal.png" alt="Good Market Approved seal" />
         <div className="gm-wide-text">
           <strong>Good Market approved</strong>
           <span>Certified since 25 May 2026 · Good for people, good for the planet</span>
@@ -253,7 +270,7 @@ function Intro({ onViewCert }) {
         </div>
       </div>
       <div className="intro-map">
-        <video src="./media/sourcing-map.mp4" poster="./media/sourcing-map.jpg" autoPlay muted loop playsInline preload="metadata" aria-label="Map of Sri Lanka showing where Tropicai sources its products" />
+        <LazyLoopVideo src="./media/sourcing-map.mp4" poster="./media/sourcing-map.jpg" aria-label="Map of Sri Lanka showing where Tropicai sources its products" />
         <div className="map-legend">
           <span><b>📍 Lakshapana</b> Kithul treacle, jaggery and flour</span>
           <span><b>📍 Thanamalwila</b> Grains, herbal flowers and peanuts</span>
@@ -697,7 +714,7 @@ function HamperDrawer({ open, draft, setDraft, onClose, onFinish, onDiscard }) {
             <ul className="lines">
               {lines.map(({ key, item, v, qty }) => (
                 <li key={key}>
-                  <img src={item.image} alt="" style={{ objectPosition: item.focus || 'center' }} />
+                  <img loading="lazy" decoding="async" src={item.image} alt="" style={{ objectPosition: item.focus || 'center' }} />
                   <div className="line-info">
                     <strong>{item.name}</strong>
                     <small>{v.label}</small>
@@ -825,7 +842,7 @@ function GoodMarket({ onView }) {
   return (
     <section className="gm" id="good-market">
       <div className="gm-inner">
-        <img className="gm-seal" src="./media/good-market-seal.png" alt="Good Market Approved seal" />
+        <img loading="lazy" decoding="async" className="gm-seal" src="./media/good-market-seal.png" alt="Good Market Approved seal" />
         <div className="gm-text">
           <p className="eyebrow">Certified</p>
           <h2>Good Market approved since May 2026</h2>
@@ -857,11 +874,11 @@ function Story() {
       <div className="st-why">
         <div className="st-photos">
           <figure className="st-founders">
-            <img src="./media/founders.jpg" alt="Tropicai founders at their market stall" />
+            <img loading="lazy" decoding="async" src="./media/founders.jpg" alt="Tropicai founders at their market stall" />
             <figcaption>The founders, at the stall</figcaption>
           </figure>
           <figure className="st-stall">
-            <img src="./media/stall.jpg" alt="Tropicai stall at the Saturday Good Market" />
+            <img loading="lazy" decoding="async" src="./media/stall.jpg" alt="Tropicai stall at the Saturday Good Market" />
             <figcaption>Every Saturday at Good Market</figcaption>
           </figure>
         </div>
@@ -998,7 +1015,7 @@ function Contact() {
   return (
     <footer className="footer" id="contact">
       <div className="footer-brand">
-        <img className="footer-logo" src="./media/logo-full.png" alt="Tropicai. Nature's purest, delivered to your doorstep." />
+        <img loading="lazy" decoding="async" className="footer-logo" src="./media/logo-full.png" alt="Tropicai. Nature's purest, delivered to your doorstep." />
       </div>
       <div className="footer-cols">
         <div>
@@ -1013,7 +1030,7 @@ function Contact() {
           <h4>Find us</h4>
           <p>Good Market pop up stalls, selected cafés, and wholesale on request.</p>
           <a className="gm-foot" href={GOOD_MARKET_URL} target="_blank" rel="noopener noreferrer">
-            <img src="./media/good-market-seal.png" alt="" /> Good Market approved ↗
+            <img loading="lazy" decoding="async" src="./media/good-market-seal.png" alt="" /> Good Market approved ↗
           </a>
         </div>
         <div>
@@ -1121,7 +1138,7 @@ function Modal({ p, section, onClose, onAdd, qty }) {
           {label && (
             <section className="label-wrap" id="label-anchor">
               <button className="label-thumb" onClick={() => setZoom(label)} aria-label="Enlarge origin and preparation details">
-                <img src={label} alt={`${p.name} origin and preparation`} />
+                <img loading="lazy" decoding="async" src={label} alt={`${p.name} origin and preparation`} />
               </button>
               <div>
                 <p className="eyebrow">Origin & how to enjoy</p>
@@ -1137,7 +1154,7 @@ function Modal({ p, section, onClose, onAdd, qty }) {
       {zoom && (
         <div className="zoom" onClick={(e) => { e.stopPropagation(); setZoom(null) }}>
           <div className="zoom-scroll" onClick={(e) => e.stopPropagation()}>
-            <img src={zoom} alt="Enlarged view" />
+            <img loading="lazy" decoding="async" src={zoom} alt="Enlarged view" />
           </div>
           <p className="zoom-hint">Scroll or pinch to explore · tap outside or × to close</p>
           <button className="x" aria-label="Close" onClick={(e) => { e.stopPropagation(); setZoom(null) }}>×</button>
@@ -1241,7 +1258,7 @@ function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHa
             <ul className="lines">
               {lines.map(({ key, item, v, qty }) => (
                 <li key={key}>
-                  {item.image ? <img src={item.image} alt="" style={{ objectPosition: item.focus || 'center' }} /> : <span className="ph"><Logo size={28} /></span>}
+                  {item.image ? <img loading="lazy" decoding="async" src={item.image} alt="" style={{ objectPosition: item.focus || 'center' }} /> : <span className="ph"><Logo size={28} /></span>}
                   <div className="line-info">
                     <strong>{item.name}</strong>
                     <small>{v.label || 'Size and price on request'}</small>
@@ -1430,7 +1447,7 @@ export default function App() {
       {certOpen && (
         <div className="zoom" onClick={() => setCertOpen(false)}>
           <div className="zoom-scroll cert-scroll" onClick={(e) => e.stopPropagation()}>
-            <img src="./media/good-market-certificate.jpg" alt="Tropicai Good Market approval certificate" />
+            <img loading="lazy" decoding="async" src="./media/good-market-certificate.jpg" alt="Tropicai Good Market approval certificate" />
           </div>
           <p className="zoom-hint"><a href={GOOD_MARKET_URL} target="_blank" rel="noopener noreferrer">Verify on goodmarket.global ↗</a> · tap outside or × to close</p>
           <button className="x" aria-label="Close" onClick={() => setCertOpen(false)}>×</button>
@@ -1449,7 +1466,7 @@ export default function App() {
       {boxNotice && draft && (
         <div className="box-notice-wrap" role="dialog" aria-modal="true" aria-labelledby="box-notice-title">
           <div className="box-notice">
-            <img src={boxOf(draft).image} alt="" />
+            <img loading="lazy" decoding="async" src={boxOf(draft).image} alt="" />
             <h3 id="box-notice-title">Your hamper comes in our basic box</h3>
             <p>We pack it in a simple white cardboard box ({fmt(boxOf(draft).price)}). Want it to feel more special? Change to a cane box, a hand woven pan pettiya or a seasonal gift box anytime in your hamper.</p>
             <div className="box-notice-btns">
