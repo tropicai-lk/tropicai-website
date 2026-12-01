@@ -410,7 +410,7 @@ export const HAMPER_PRESETS = [
     id: 'grand-tropicai', tagline: 'Sweet treats plus kithul from Lakshapana.', contents: "Everything in Santa's Sweet Box, plus kithul treacle 450g and kithul jaggery 450g", name: 'The Grand Tropicai Christmas', emoji: '🎄',
     blurb: "Everything in Santa's Sweet Box, plus kithul treacle and kithul jaggery from Lakshapana.",
     items: [['choc-box-12', 0, 1], ['peanuts-spicy', 0, 1], ['peanuts-chocolate', 0, 1], ['peanuts-kithul', 0, 1], ['peanut-butter', 0, 1], ['peanut-choc-spread', 0, 1], ['soda-pineapple', 0, 1], ['kithul-treacle', 0, 1], ['kithul-jaggery', 0, 1]],
-    image: m('hampers/grand-tropicai.jpg'),
+    image: m('hampers/grand-tropicai-2.jpg'),
   },
   {
     id: 'ultimate-tropicai', tagline: 'Our biggest hamper: a taste of everything we make.', contents: '12 Christmas chocolates · Kithul, chocolate & spicy peanuts · Peanut butter · Peanut chocolate spread · Pineapple & watermelon ginger bug sodas · Kithul treacle 450g · Kithul jaggery · Beli mal tea 100g · Peanuts 500g · Olu haal 500g · Meneri 500g', name: 'The Ultimate Tropicai Christmas', emoji: '🧺',
