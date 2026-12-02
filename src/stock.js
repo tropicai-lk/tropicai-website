@@ -69,3 +69,27 @@ export function loadHamperRows(timeout = 6000) {
     document.head.appendChild(s)
   })
 }
+
+// Reads the "Features" tab: Feature | On (Yes/No).
+export function loadFeatureRows(timeout = 6000) {
+  if (!STOCK_SHEET_ID || typeof window === 'undefined') return Promise.resolve(null)
+  return new Promise((resolve) => {
+    const cb = '__tropicaiFeatures' + Date.now()
+    const s = document.createElement('script')
+    const done = (v) => { clearTimeout(t); delete window[cb]; s.remove(); resolve(v) }
+    const t = setTimeout(() => done(null), timeout)
+    window[cb] = (res) => {
+      try {
+        if (!res || res.status === 'error' || !res.table) return done(null)
+        const labels = (res.table.cols || []).map((c) => String(c.label || '').toLowerCase())
+        const fi = labels.findIndex((l) => l.startsWith('feature'))
+        const oi = labels.findIndex((l) => l === 'on' || l.startsWith('on '))
+        if (fi < 0 || oi < 0) return done(null)
+        done((res.table.rows || []).map((r) => ({ feature: r.c && r.c[fi] && r.c[fi].v, on: r.c && r.c[oi] && r.c[oi].v })))
+      } catch { done(null) }
+    }
+    s.src = `${BASE}?tqx=out:json;responseHandler:${cb}&sheet=Features&headers=1&_=${Date.now()}`
+    s.onerror = () => done(null)
+    document.head.appendChild(s)
+  })
+}

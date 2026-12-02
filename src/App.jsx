@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { FAQ_GROUPS } from './faq.js'
 import { productUrl, COLLECTIONS } from './slugs.js'
-import { loadSoldOut, loadHamperRows } from './stock.js'
-import { presetDisc, presetsFromRows, setLivePresets, CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, MIN_BOX_PRICE, PRESET_DISCOUNT, isSoldOut, isSizeSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
+import { loadSoldOut, loadHamperRows, loadFeatureRows } from './stock.js'
+import { FEATURES, setFeatures, presetDisc, presetsFromRows, setLivePresets, CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, MIN_BOX_PRICE, PRESET_DISCOUNT, isSoldOut, isSizeSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
 
 // Products whose origin story is told in the kithul process section (video + steps).
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
@@ -170,6 +170,7 @@ function Header({ count, onCart }) {
 const HERO_ORDER = ['kithul-jaggery', 'kithul-treacle', 'bael-flower', 'ranawara', 'water-lily-rice', 'meneri-rice']
 
 function useSlides() {
+  const fk = `${FEATURES.sodas}${FEATURES.hampers}`
   return useMemo(() => {
     const hero = HERO_ORDER.map((id) => PRODUCTS.find((x) => x.id === id))
     return [
@@ -197,8 +198,8 @@ function useSlides() {
         tagline: "A healthy hamper isn't just a gift. It's a gesture. Hand pick wholesome favourites and we'll make them into a Tropicai gift.",
         tiles: [{ src: './media/hamper-sample.jpg' }],
       },
-    ]
-  }, [])
+    ].filter((sl) => (sl.key !== 'fizzy' || FEATURES.sodas) && (sl.key !== 'hampers' || FEATURES.hampers))
+  }, [fk])
 }
 
 function Banner() {
@@ -1149,13 +1150,14 @@ function buildMessage(lines, subtotal, hasRequest, form, hampers = []) {
   if (form.phone) out.push(`Phone: ${form.phone}`)
   out.push(`Delivery: ${form.method === 'pickup' ? 'Pick up at stall' : 'Home delivery'}`)
   if (form.method !== 'pickup' && form.address) out.push(`Address: ${form.address}`)
+  if (FEATURES.cardPayments) out.push(`Payment: ${form.pay === 'card' ? 'Card (please send a PayHere link)' : 'Bank transfer or QR'}`)
   if (form.notes) out.push(`Notes: ${form.notes}`)
   out.push('', 'Please confirm availability, delivery charge and payment details. Thank you!')
   return out.join('\n')
 }
 
 function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHamper, onRemoveHamper, order = {}, onSent, onConfirmSent, onKeepCart, onReorder }) {
-  const [form, setForm] = useState({ name: '', phone: '', method: 'delivery', address: '', notes: '' })
+  const [form, setForm] = useState({ name: '', phone: '', method: 'delivery', address: '', notes: '', pay: 'bank' })
   const lines = Object.entries(cart)
     .map(([key, qty]) => {
       const { id, vi } = parseKey(key)
@@ -1269,6 +1271,16 @@ function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHa
                 <button className={form.method === 'delivery' ? 'on' : ''} onClick={() => setForm({ ...form, method: 'delivery' })}>Home delivery</button>
                 <button className={form.method === 'pickup' ? 'on' : ''} onClick={() => setForm({ ...form, method: 'pickup' })}>Pick up at stall</button>
               </div>
+              {FEATURES.cardPayments && (
+                <div className="pay-choice">
+                  <span className="pay-label">How would you like to pay?</span>
+                  <div className="seg">
+                    <button className={form.pay !== 'card' ? 'on' : ''} onClick={() => setForm({ ...form, pay: 'bank' })}>Bank transfer or QR</button>
+                    <button className={form.pay === 'card' ? 'on' : ''} onClick={() => setForm({ ...form, pay: 'card' })}>Card</button>
+                  </div>
+                  {form.pay === 'card' && <p className="note">We will send you a secure PayHere card payment link on WhatsApp once we confirm your order.</p>}
+                </div>
+              )}
               {form.method === 'delivery' && (
                 <label>Delivery address *<textarea rows="2" value={form.address} onChange={set('address')} placeholder="House no, street, city" /></label>
               )}
@@ -1361,6 +1373,16 @@ export default function App() {
       if (!Array.isArray(ids)) return
       setLiveSoldOut(ids); saveJSON('tropicai_soldout_v1', ids); setStockTick((n) => n + 1)
     })
+    // On/off switches from the Features tab.
+    const applyFeatures = (rows) => {
+      setFeatures(rows)
+      const h = document.documentElement.classList
+      h.toggle('no-hampers', !FEATURES.hampers); h.toggle('no-sodas', !FEATURES.sodas); h.toggle('no-chocolates', !FEATURES.chocolates)
+      setStockTick((n) => n + 1)
+    }
+    const cachedFeat = loadJSON('tropicai_features_v1', null)
+    if (Array.isArray(cachedFeat)) applyFeatures(cachedFeat)
+    loadFeatureRows().then((rows) => { if (Array.isArray(rows)) { saveJSON('tropicai_features_v1', rows); applyFeatures(rows) } })
     // Ready made hampers from the Hampers tab: last known version first, then the live sheet.
     const cachedRows = loadJSON('tropicai_hamper_rows_v1', null)
     if (Array.isArray(cachedRows)) { setLivePresets(presetsFromRows(cachedRows)); setStockTick((n) => n + 1) }
@@ -1424,16 +1446,16 @@ export default function App() {
   const draftCount = draft ? hamperCount(draft) : 0
   return (
     <HamperCtx.Provider value={!!draft}>
-      <div className="announce">Fresh harvest from Lakshapana and Thanamalwila · <a href="#fizzy">New: Fizzy Corner sodas</a> · Order on WhatsApp {WHATSAPP_DISPLAY}</div>
+      <div className="announce">Fresh harvest from Lakshapana and Thanamalwila · {FEATURES.sodas && <><a href="#fizzy">New: Fizzy Corner sodas</a> · </>}Order on WhatsApp {WHATSAPP_DISPLAY}</div>
       <Header count={count} onCart={() => setCartOpen(true)} />
       <main>
         <Banner />
         <Intro onViewCert={() => setCertOpen(true)} />
         <Shop cart={cart} add={add} open={openModal} />
         <Peanuts cart={cart} add={add} open={openModal} />
-        <FizzyCorner cart={cart} add={add} open={openModal} />
-        <Chocolates cart={cart} add={add} open={openModal} />
-        <Hampers onStart={startHamper} building={!!draft} />
+        {FEATURES.sodas && <FizzyCorner cart={cart} add={add} open={openModal} />}
+        {FEATURES.chocolates && <Chocolates cart={cart} add={add} open={openModal} />}
+        {FEATURES.hampers && <Hampers onStart={startHamper} building={!!draft} />}
         <Story />
         <Process />
         <Faq />
@@ -1479,7 +1501,7 @@ export default function App() {
           </div>
         </div>
       )}
-      {draft && !hamperOpen && !cartOpen && (
+      {draft && FEATURES.hampers && !hamperOpen && !cartOpen && (
         <div className="hamper-bar">
           <span className="hb-text">🎁 <b className="hb-long">Building your hamper · </b>{draftCount} {draftCount === 1 ? 'item' : 'items'} · {fmt(hamperTotal(draft))}</span>
           <button className="btn small hb-btn" onClick={() => setHamperOpen(true)}>View hamper</button>

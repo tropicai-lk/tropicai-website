@@ -229,15 +229,25 @@ const LIVE_SOLD = new Set()
 export const setLiveSoldOut = (ids) => { LIVE_SOLD.clear(); ids.forEach((i) => LIVE_SOLD.add(i)) }
 const soldKey = (k) => SOLD_OUT.includes(k) || LIVE_SOLD.has(k)
 // A size is sold out when the whole product is ('kithul-treacle') or that size is ('kithul-treacle|450g jar').
+// On/off switches from the Features tab of the same sheet. Defaults apply when the tab cannot be read.
+export const FEATURES = { hampers: true, cardPayments: false, sodas: true, chocolates: true }
+const FEATURE_NAMES = { hampers: 'hampers', 'card payments': 'cardPayments', 'ginger bug sodas': 'sodas', sodas: 'sodas', 'christmas chocolates': 'chocolates', chocolates: 'chocolates' }
+export function setFeatures(rows) {
+  for (const r of rows || []) {
+    const k = FEATURE_NAMES[String(r.feature || '').trim().toLowerCase()]
+    if (k) FEATURES[k] = /^y/i.test(String(r.on || '').trim())
+  }
+}
+const featureOff = (id) => (!FEATURES.sodas && DRINKS.some((p) => p.id === id)) || (!FEATURES.chocolates && (CHOCOLATES.some((p) => p.id === id) || CHOCOLATE_BOXES.some((p) => p.id === id)))
 export const isSizeSoldOut = (id, vi = 0) => {
-  if (soldKey(id)) return true
+  if (soldKey(id) || featureOff(id)) return true
   const item = ALL_ITEMS.find((p) => p.id === id)
   const v = item && item.variants[vi]
   return !!(v && v.label && soldKey(`${id}|${v.label}`))
 }
 // A product is sold out when every size is.
 export const isSoldOut = (id) => {
-  if (soldKey(id)) return true
+  if (soldKey(id) || featureOff(id)) return true
   const item = ALL_ITEMS.find((p) => p.id === id)
   return !!item && item.variants.every((_, i) => isSizeSoldOut(id, i))
 }

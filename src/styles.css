@@ -1260,3 +1260,11 @@ html, body { overflow-x: clip; max-width: 100%; }
   .hm-preset > .hm-preset-body { padding-top: 8px; }
 }
 @media (hover: none), (max-width: 860px) { .hm-preset-media { aspect-ratio: auto; } }
+
+/* ===== Feature switches (Features tab in the stock sheet) ===== */
+.no-hampers a[href="#hampers"], .no-hampers a[href="/hampers/"], .no-hampers #hampers,
+.no-sodas a[href="#fizzy"], .no-sodas a[href="/ginger-bug-soda/"], .no-sodas a[href="./book/fizzy/"], .no-sodas #fizzy,
+.no-chocolates a[href="#chocolates"], .no-chocolates a[href="/christmas-chocolates/"], .no-chocolates #chocolates { display: none !important; }
+.pay-choice { display: grid; gap: 6px; }
+.pay-choice .pay-label { font-size: 13px; font-weight: 700; color: var(--brown, #4a2f1d); }
+.pay-choice .note { margin: 0; }
