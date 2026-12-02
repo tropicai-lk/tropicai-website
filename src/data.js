@@ -453,7 +453,7 @@ export function presetsFromRows(rows) {
     out.push({
       id: slug(r.id) || slug(name), name, emoji: cell(r.emoji) || '🎁', tagline: cell(r.tagline), contents,
       blurb: contents || cell(r.tagline), items, image,
-      box: box ? box.id : undefined, discount: Number.isFinite(pct) ? Math.max(0, Math.min(pct, 90)) / 100 : undefined,
+      box: box && box.id !== HAMPER_BOXES[0].id ? box.id : undefined, discount: Number.isFinite(pct) ? Math.max(0, Math.min(pct, 90)) / 100 : undefined,
       order: parseFloat(cell(r.order)) || 999,
     })
   }
