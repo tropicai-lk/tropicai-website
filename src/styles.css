@@ -1680,3 +1680,15 @@ body { background: var(--cream); color: var(--ink); }
 .banner .bn-hampers .bn-tile { height: calc(clamp(440px, 46vw, 560px) - 130px); width: auto; max-width: 100%; aspect-ratio: 1 / 1; align-self: center; justify-self: center; }
 .banner .bn-hampers .bn-tile img { object-position: 50% 100%; }
 @media (max-width: 900px) { .banner .bn-hampers .bn-tile { height: min(330px, 82vw); } }
+
+/* last order: the message box was light with light text */
+.last-order pre { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+
+/* pop ups read as layers above the page: firmer gold edge, lifted surface, deeper dim behind */
+.overlay, .scrim.show, .box-notice-wrap { background: rgba(3, 2, 2, .8); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.modal { background: #17120e; border: 1.5px solid rgba(201, 164, 92, .6); box-shadow: 0 0 0 6px rgba(201, 164, 92, .06), 0 50px 100px -30px rgba(0, 0, 0, 1); }
+.drawer { background: #17120e; border-left: 2px solid rgba(201, 164, 92, .6); }
+.drawer.open { box-shadow: -40px 0 80px -20px rgba(0, 0, 0, .95); }
+.hamper-drawer { border-left-color: rgba(201, 164, 92, .7); }
+.box-notice { border: 1.5px solid rgba(201, 164, 92, .65) !important; box-shadow: 0 0 0 6px rgba(201, 164, 92, .07), 0 40px 80px -20px rgba(0, 0, 0, 1) !important; }
+.drawer-head { border-bottom: 1px solid rgba(201, 164, 92, .35); }
