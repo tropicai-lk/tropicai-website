@@ -1692,3 +1692,24 @@ body { background: var(--cream); color: var(--ink); }
 .hamper-drawer { border-left-color: rgba(201, 164, 92, .7); }
 .box-notice { border: 1.5px solid rgba(201, 164, 92, .65) !important; box-shadow: 0 0 0 6px rgba(201, 164, 92, .07), 0 40px 80px -20px rgba(0, 0, 0, 1) !important; }
 .drawer-head { border-bottom: 1px solid rgba(201, 164, 92, .35); }
+
+/* product pop up: quantity stepper once the item is in the cart or hamper; red close button */
+.m-step { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: var(--paper); border: 1.5px solid var(--gold); }
+.m-step button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--gold); color: #17110a; font-size: 22px; font-weight: 700; line-height: 1; display: grid; place-items: center; }
+.m-step button:active { transform: scale(.94); }
+.m-step span { min-width: 74px; display: grid; justify-items: center; line-height: 1.05; color: var(--brown); }
+.m-step b { font-size: 20px; }
+.m-step small { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .03em; }
+.fz-modal .m-step { background: rgba(255, 255, 255, .06); border-color: #f6a21e; }
+.fz-modal .m-step button { background: #f6a21e; color: #1a0d10; }
+.fz-modal .m-step span { color: #fff; }
+.modal > .x, .modal .x { background: #a8222c; color: #fff; border: 1px solid #c8424c; box-shadow: 0 6px 16px -6px rgba(168, 34, 44, .7); }
+.modal .x:hover { background: #c02a35; }
+
+/* the "did your order go through" box: readable second button */
+.sent-btns .btn.ghost { background: #fff; border: 1.5px solid #1f8a4a; color: #1f5c2c; }
+.sent-btns .btn.ghost:hover { background: #e3f3e6; }
+
+/* new carousel slide colours */
+.banner .bn-teas .bn-btn { background: #6f7a2c; border-color: #93a03d; color: #f6f5e4; box-shadow: 0 10px 26px -12px rgba(147, 160, 61, .7); }
+.banner .bn-tiles.t3 { grid-template-columns: repeat(3, 1fr); }

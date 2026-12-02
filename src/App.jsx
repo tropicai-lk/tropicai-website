@@ -321,11 +321,12 @@ function useSlides() {
   const fk = `${FEATURES.sodas}${FEATURES.hampers}`
   return useMemo(() => {
     const hero = HERO_ORDER.map((id) => PRODUCTS.find((x) => x.id === id))
+    const pick = (ids, names) => ids.map((id, j) => { const p = PRODUCTS.find((x) => x.id === id); return { src: p.image, focus: p.focus, name: names[j] } })
     return [
       {
         key: 'all', kind: 'all', label: 'Everything', href: '#shop', cta: 'Tap a piece to explore',
         kicker: 'Tropicai · Farm to doorstep', title: 'Everything we make',
-        tagline: 'Kithul, fizzy drinks, peanuts, grains, chocolates and gift hampers. Small batches from Lakshapana and Thanamalwila, made by hand.',
+        tagline: 'Kithul, fizzy drinks, peanuts, grains, herbal teas, chocolates and gift hampers. Small batches from Lakshapana and Thanamalwila, made by hand.',
         tiles: [], ms: 10000,
       },
       {
@@ -347,10 +348,16 @@ function useSlides() {
         tiles: [{ src: './media/peanuts/banner-peanuts.jpg' }],
       },
       {
-        key: 'grains', kind: 'raw', label: 'Grains', href: '#shop', cat: 'grains', cta: 'Shop grains and teas',
-        kicker: 'From Thanamalwila', title: 'Grains and herbal teas',
-        tagline: 'Olu haal, meneri, beli mal and ranawara. Heirloom grains and herbal flowers, sun dried and packed with care.',
-        tiles: hero.slice(2).map((p, j) => ({ src: p.image, focus: p.focus, name: ['Beli Mal', 'Ranawara', 'Olu Haal', 'Meneri'][j] })),
+        key: 'grains', kind: 'raw', label: 'Grains', href: '#shop', cat: 'grains', cta: 'Shop rice and grains',
+        kicker: 'From Thanamalwila', title: 'Heirloom rice and grains',
+        tagline: 'Olu haal, meneri and kurakkan. Old village grains from the dry zone, sun dried and packed with care.',
+        tiles: pick(['water-lily-rice', 'meneri-rice', 'finger-millet'], ['Olu Haal', 'Meneri', 'Kurakkan']),
+      },
+      {
+        key: 'teas', kind: 'raw', label: 'Herbal teas', href: '#shop', cat: 'herbal', cta: 'Shop herbal teas',
+        kicker: 'From Thanamalwila', title: 'Herbal teas',
+        tagline: 'Beli mal, ranawara and beli pieces. Sun dried flowers and fruit for a calm, caffeine free cup.',
+        tiles: pick(['bael-flower', 'ranawara', 'beli-pieces'], ['Beli Mal', 'Ranawara', 'Beli Pieces']),
       },
       {
         key: 'hampers', kind: 'hampers', label: 'Gift hampers', href: '#hampers', cta: 'Build your hamper',
@@ -365,13 +372,20 @@ function useSlides() {
 
 // ===== Landing puzzle: every Tropicai range as one jigsaw that assembles piece by piece =====
 const RANGES = [
-  { key: 'kithul', short: 'Treacle, jaggery, flour', name: 'Kithul', sub: 'Treacle, jaggery and flour', img: './media/kithul-treacle.jpg', href: '#shop', cat: 'kithul', pos: '50% 40%' },
-  { key: 'drinks', short: 'Ginger bug sodas', name: 'Fizzy drinks', sub: 'Ginger bug sodas', img: './media/fizzy/banner-fizzy.jpg', href: '#fizzy', feature: 'sodas', pos: '50% 45%' },
-  { key: 'peanuts', short: 'Flavoured and spreads', name: 'Peanuts', sub: 'Flavoured, butter and spreads', img: './media/peanuts/banner-peanuts.jpg', href: '#peanuts', pos: '50% 50%' },
-  { key: 'grains', short: 'Rice, millet, legumes', name: 'Grains', sub: 'Rice, millet, legumes, teas', img: './media/water-lily-rice.jpg', href: '#shop', cat: 'grains', pos: '50% 50%' },
-  { key: 'chocolates', short: 'Kithul, cardamom, peanut', name: 'Chocolates', sub: 'Kithul, cardamom, peanut', img: './media/chocolates/shapes.jpg', href: '#chocolates', feature: 'chocolates', pos: '50% 50%' },
-  { key: 'hampers', short: 'Ready made or your own', name: 'Gift hampers', sub: 'Ready made or your own', img: './media/hampers/ultimate-tropicai.jpg', href: '#hampers', feature: 'hampers', pos: '50% 50%' },
+  { key: 'kithul', short: 'Treacle, jaggery, flour', name: 'Kithul', sub: 'Treacle, jaggery and flour', img: './media/kithul-treacle.jpg', ar: 874 / 947, fy: 0.4, href: '#shop', cat: 'kithul' },
+  { key: 'drinks', short: 'Ginger bug sodas', name: 'Fizzy drinks', sub: 'Ginger bug sodas', img: './media/fizzy/banner-fizzy.jpg', ar: 1200 / 892, fy: 0.45, href: '#fizzy', feature: 'sodas' },
+  { key: 'peanuts', short: 'Flavoured and spreads', name: 'Peanuts', sub: 'Flavoured, butter and spreads', img: './media/peanuts/banner-peanuts.jpg', ar: 1200 / 656, fy: 0.5, href: '#peanuts' },
+  { key: 'grains', short: 'Olu haal, meneri, kurakkan', name: 'Grains', sub: 'Olu haal, meneri and kurakkan', img: './media/water-lily-rice.jpg', ar: 896 / 1060, fy: 0.3, href: '#shop', cat: 'grains' },
+  { key: 'teas', short: 'Beli mal, ranawara', name: 'Herbal teas', sub: 'Beli mal, ranawara, beli pieces', img: './media/beli.jpg', ar: 896 / 1026, fy: 0.42, href: '#shop', cat: 'herbal' },
+  { key: 'chocolates', short: 'Kithul, cardamom, peanut', name: 'Chocolates', sub: 'Kithul, cardamom, peanut', img: './media/chocolates/shapes.jpg', ar: 696 / 610, fy: 0.5, href: '#chocolates', feature: 'chocolates' },
+  { key: 'hampers', short: 'Ready made or your own', name: 'Gift hampers', sub: 'Ready made or your own', img: './media/hampers/ultimate-tropicai.jpg', ar: 900 / 600, fy: 0.5, href: '#hampers', feature: 'hampers' },
 ]
+
+// how many pieces sit on each row of the puzzle
+function pzRows(n, phone) {
+  if (phone) return ({ 5: [2, 3], 7: [2, 3, 2] })[n] || Array.from({ length: Math.ceil(n / 2) }, (_, r) => Math.min(2, n - r * 2))
+  return ({ 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3], 7: [4, 3], 8: [4, 4] })[n] || [n]
+}
 
 // One jigsaw edge from a to b. s = +1 / -1 picks which side the knob sits on, 0 is a straight border.
 // The knob is symmetric, so walking the same edge backwards with -s draws the identical curve.
@@ -384,9 +398,8 @@ function pzEdge(ax, ay, bx, by, s, base, c = 0.5) {
     + `C${P(0.08, 0.27)} ${P(0.16, 0.2)} ${P(0.1, 0.1)}C${P(0.07, 0.05)} ${P(0.1, 0)} ${P(0.13, 0)}L${bx} ${by}`
 }
 
-function pzLayout(n, cols, W, H) {
-  const rows = []
-  for (let k = 0; k < n; k += cols) rows.push(Math.min(cols, n - k))
+function pzLayout(rows, W, H) {
+  const cols = Math.max(...rows)
   const rh = H / rows.length
   const xs = rows.map((c) => Array.from({ length: c + 1 }, (_, j) => (W * j) / c))
   const base = Math.min(W / cols, rh) * 0.72
@@ -461,11 +474,15 @@ function RangePuzzle({ run }) {
   const canHover = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: hover)').matches
   const { w: W, h: H, phone } = size
   const list = RANGES.filter((r) => !r.feature || FEATURES[r.feature])
-  const cols = phone || list.length <= 4 ? 2 : 3
-  const pieces = pzLayout(list.length, cols, W, H)
+  const pieces = pzLayout(pzRows(list.length, phone), W, H)
   const id = phone ? 'pzm' : 'pzd'
   const fs = phone ? 19 : 28, fs2 = phone ? 11.5 : 14.5
   const cell = (k) => pieces[k]
+  const cover = (q, c) => {
+    const w = c.x1 - c.x0, h = c.y1 - c.y0
+    const dw = Math.max(w, h * q.ar), dh = dw / q.ar
+    return { x: c.x0 + (w - dw) / 2, y: c.y0 + (h - dh) * (q.fy ?? 0.5), width: dw, height: dh }
+  }
   // the hovered piece is drawn last so it lifts above its neighbours
   const order = list.map((_, k) => k).filter((k) => !done || k !== hot)
   if (done && hot >= 0) order.push(hot)
@@ -475,6 +492,7 @@ function RangePuzzle({ run }) {
       <svg className={`pz${go ? ' go' : ''}${done ? ' done' : ''}${hot >= 0 ? ' hovering' : ''}`} onMouseLeave={() => setHot(-1)} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="list" aria-label="Everything Tropicai makes: kithul, fizzy drinks, peanuts, grains, chocolates and gift hampers">
         <defs>
           {pieces.map((pc, k) => <clipPath key={k} id={`${id}c${k}`}><path d={pc.d} /></clipPath>)}
+          {pieces.map((pc, k) => <clipPath key={'r' + k} id={`${id}r${k}`}><rect x={pc.x0} y={pc.y0} width={pc.x1 - pc.x0} height={pc.y1 - pc.y0} /></clipPath>)}
           <linearGradient id={`${id}scrim`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0.5" stopColor="#1d1007" stopOpacity="0" />
             <stop offset="1" stopColor="#1d1007" stopOpacity="0.72" />
@@ -499,7 +517,7 @@ function RangePuzzle({ run }) {
                 <g clipPath={`url(#${id}c${k})`}>
                   {near.map(({ q, c }) => (
                     <g key={q.key}>
-                      <image href={q.img} x={c.x0} y={c.y0} width={c.x1 - c.x0} height={c.y1 - c.y0} preserveAspectRatio={`${q.align || 'xMidYMid'} slice`} />
+                      <g clipPath={`url(#${id}r${list.indexOf(q)})`}><image href={q.img} {...cover(q, c)} preserveAspectRatio="none" /></g>
                       <rect className="pz-scrim" x={c.x0} y={c.y0} width={c.x1 - c.x0} height={c.y1 - c.y0} fill={`url(#${id}scrim)`} />
                     </g>
                   ))}
@@ -512,8 +530,15 @@ function RangePuzzle({ run }) {
             const pc = cell(k)
             return (
               <g key={r.key} className={`pz-label${hot === k ? ' hot' : ''}`} style={{ '--i': k, transformOrigin: origin(pc) }} aria-hidden="true">
-                <text x={pc.x0 + (phone ? 14 : 24)} y={pc.y1 - (phone ? 14 + fs2 + 6 : 24 + fs2 + 8)} className="pz-name" fontSize={fs}>{r.name}</text>
-                <text x={pc.x0 + (phone ? 14 : 25)} y={pc.y1 - (phone ? 14 : 24)} className="pz-sub" fontSize={fs2}>{phone ? r.short : r.sub}</text>
+{(() => {
+                  // narrow pieces get a smaller name and no second line, so nothing runs into the next piece
+                  const cw = pc.x1 - pc.x0, narrow = cw < (phone ? 160 : 230)
+                  const f1 = narrow ? Math.min(fs, cw / 6.4) : fs, pad = phone ? (narrow ? 10 : 14) : 24
+                  return (<>
+                    <text x={pc.x0 + pad} y={pc.y1 - (narrow ? pad + 2 : (phone ? 14 + fs2 + 6 : 24 + fs2 + 8))} className="pz-name" fontSize={f1}>{r.name}</text>
+                    {!narrow && <text x={pc.x0 + pad + 1} y={pc.y1 - (phone ? 14 : 24)} className="pz-sub" fontSize={fs2}>{phone ? r.short : r.sub}</text>}
+                  </>)
+                })()}
               </g>
             )
           })}
@@ -1459,7 +1484,7 @@ function Benefits({ data, onZoom }) {
   )
 }
 
-function Modal({ p, section, onClose, onAdd, qty }) {
+function Modal({ p, section, onClose, onAdd, qty, counts = {}, onSetQty }) {
   const building = useContext(HamperCtx)
   const [vi, setVi] = useState(0)
   const [zoom, setZoom] = useState(null)
@@ -1489,8 +1514,15 @@ function Modal({ p, section, onClose, onAdd, qty }) {
           <div className="card-foot">
             <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
             {isSizeSoldOut(p.id, vi) ? <button className="btn soldout-btn" disabled>{isSoldOut(p.id) ? 'Sold out for now' : 'This size is sold out'}</button> : (
-            <button className="btn primary" onClick={() => onAdd(p.id, vi)}>{building ? '🎁 Add to hamper' : v.price == null ? 'Ask about this' : qty ? `Add another (${qty})` : 'Add to cart'}</button>
-            )}
+            (counts[keyOf(p.id, vi)] || 0) > 0 ? (
+              <div className="m-step" role="group" aria-label="Quantity">
+                <button onClick={() => onSetQty(keyOf(p.id, vi), counts[keyOf(p.id, vi)] - 1)} aria-label="One less">−</button>
+                <span><b>{counts[keyOf(p.id, vi)]}</b><small>{building ? 'in hamper' : 'in cart'}</small></span>
+                <button onClick={() => onAdd(p.id, vi)} aria-label="One more">+</button>
+              </div>
+            ) : (
+            <button className="btn primary" onClick={() => onAdd(p.id, vi)}>{building ? '🎁 Add to hamper' : v.price == null ? 'Ask about this' : 'Add to cart'}</button>
+            ))}
           </div>
           {PROCESS_ORIGIN.includes(p.id) && (
             <div className="jump">
@@ -1884,7 +1916,9 @@ export default function App() {
           <button className="x" aria-label="Close" onClick={() => setCertOpen(false)}>×</button>
         </div>
       )}
-      <Modal p={modal} section={section} qty={modal && qtyOf(cart, modal.id)} onClose={() => setModal(null)} onAdd={add} />
+      <Modal p={modal} section={section} qty={modal && qtyOf(cart, modal.id)} onClose={() => setModal(null)} onAdd={add}
+        counts={draft ? draft.items : cart}
+        onSetQty={(k, q) => (draft ? setDraft((d) => { const items = { ...d.items }; if (q <= 0) delete items[k]; else items[k] = q; return { ...d, items } }) : setQty(k, q))} />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setQty={setQty} clear={() => { setCart({}); setHampers([]) }}
         hampers={hampers} onEditHamper={editHamper} onRemoveHamper={(uid) => setHampers((hs) => hs.filter((x) => x.uid !== uid))}
         order={order}
