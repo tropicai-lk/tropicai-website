@@ -1715,3 +1715,5 @@ body { background: var(--cream); color: var(--ink); }
 .banner .bn-tiles.t3 { grid-template-columns: repeat(3, 1fr); }
 .m-done { display: flex; width: 100%; margin: 14px 0 4px; background: #1fa855; color: #fff; border-color: #1fa855; font-size: 15.5px; }
 .m-done:hover { background: #22b85d; }
+.banner .pz-name { fill: #fbf3e2; font-weight: 600; letter-spacing: .02em; }
+.pz-rule { fill: #d9b46a; }

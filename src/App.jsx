@@ -476,7 +476,7 @@ function RangePuzzle({ run }) {
   const list = RANGES.filter((r) => !r.feature || FEATURES[r.feature])
   const pieces = pzLayout(pzRows(list.length, phone), W, H)
   const id = phone ? 'pzm' : 'pzd'
-  const fs = phone ? 19 : 28, fs2 = phone ? 11.5 : 14.5
+  const fs = phone ? 21 : 32, fs2 = phone ? 11.5 : 14.5
   const cell = (k) => pieces[k]
   const cover = (q, c) => {
     const w = c.x1 - c.x0, h = c.y1 - c.y0
@@ -493,10 +493,14 @@ function RangePuzzle({ run }) {
         <defs>
           {pieces.map((pc, k) => <clipPath key={k} id={`${id}c${k}`}><path d={pc.d} /></clipPath>)}
           {pieces.map((pc, k) => <clipPath key={'r' + k} id={`${id}r${k}`}><rect x={pc.x0} y={pc.y0} width={pc.x1 - pc.x0} height={pc.y1 - pc.y0} /></clipPath>)}
-          <linearGradient id={`${id}scrim`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0.5" stopColor="#1d1007" stopOpacity="0" />
-            <stop offset="1" stopColor="#1d1007" stopOpacity="0.72" />
+          <linearGradient id={`${id}scrim`} x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0" stopColor="#120a05" stopOpacity="0.82" />
+            <stop offset="0.3" stopColor="#120a05" stopOpacity="0.38" />
+            <stop offset="0.55" stopColor="#120a05" stopOpacity="0" />
           </linearGradient>
+          <filter id={`${id}glow`} x="-20%" y="-40%" width="140%" height="180%">
+            <feDropShadow dx="0" dy="1.5" stdDeviation="3" floodColor="#000" floodOpacity="0.85" />
+          </filter>
           <linearGradient id={`${id}sheen`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="#fff" stopOpacity="0" />
             <stop offset="0.5" stopColor="#fff6dc" stopOpacity="0.45" />
@@ -531,12 +535,13 @@ function RangePuzzle({ run }) {
             return (
               <g key={r.key} className={`pz-label${hot === k ? ' hot' : ''}`} style={{ '--i': k, transformOrigin: origin(pc) }} aria-hidden="true">
 {(() => {
-                  // narrow pieces get a smaller name and no second line, so nothing runs into the next piece
+                  // name only, top left, on a soft dark wash with a short gold rule under it
                   const cw = pc.x1 - pc.x0, narrow = cw < (phone ? 160 : 230)
-                  const f1 = narrow ? Math.min(fs, cw / 6.4) : fs, pad = phone ? (narrow ? 10 : 14) : 24
+                  const f1 = narrow ? Math.min(fs, cw / 6) : fs, pad = phone ? (narrow ? 11 : 14) : 24
+                  const y = pc.y0 + pad + f1 * 0.82
                   return (<>
-                    <text x={pc.x0 + pad} y={pc.y1 - (narrow ? pad + 2 : (phone ? 14 + fs2 + 6 : 24 + fs2 + 8))} className="pz-name" fontSize={f1}>{r.name}</text>
-                    {!narrow && <text x={pc.x0 + pad + 1} y={pc.y1 - (phone ? 14 : 24)} className="pz-sub" fontSize={fs2}>{phone ? r.short : r.sub}</text>}
+                    <text x={pc.x0 + pad} y={y} className="pz-name" fontSize={f1} filter={`url(#${id}glow)`}>{r.name}</text>
+                    <rect className="pz-rule" x={pc.x0 + pad + 1} y={y + f1 * 0.32} width={Math.min(cw * 0.22, 46)} height={phone ? 1.5 : 2} rx="1" />
                   </>)
                 })()}
               </g>
