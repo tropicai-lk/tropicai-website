@@ -1631,3 +1631,16 @@ body { background: var(--cream); color: var(--ink); }
   .qnav .qn-chip { background: rgba(255, 255, 255, .04); color: #d9ccb6; border: 1px solid var(--line); }
   .qnav .qn-chip.on { background: var(--gold); color: #17110a; border-color: var(--gold); }
 }
+
+/* hamper slide uses the Grand Tropicai photo, shown as a framed picture */
+.banner .bn-hampers .bn-tile { border-radius: 22px; overflow: hidden; outline: 1px solid rgba(201, 164, 92, .35); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9); }
+.banner .bn-hampers .bn-tile img { object-fit: cover; filter: none; }
+
+/* each carousel button takes its slide's colour */
+.banner .bn-slide .bn-btn { border-width: 1px; }
+.banner .bn-kithul .bn-btn { background: #c98a2b; border-color: #e0a447; color: #1a1008; box-shadow: 0 10px 26px -12px rgba(201, 138, 43, .8); }
+.banner .bn-fizzy .bn-btn { background: linear-gradient(90deg, #f6a21e, #f0608f); border-color: transparent; color: #1a0d10; box-shadow: 0 10px 26px -12px rgba(240, 96, 143, .7); }
+.banner .bn-peanuts .bn-btn { background: #9a5a22; border-color: #c27a36; color: #fff3e2; box-shadow: 0 10px 26px -12px rgba(194, 122, 54, .8); }
+.banner .bn-grains .bn-btn { background: #56703f; border-color: #7a9a5c; color: #f2f5e8; box-shadow: 0 10px 26px -12px rgba(122, 154, 92, .7); }
+.banner .bn-hampers .bn-tiles.t1 { place-items: center; }
+.banner .bn-hampers .bn-tile { width: auto; height: 100%; max-width: 100%; aspect-ratio: 3 / 4; }

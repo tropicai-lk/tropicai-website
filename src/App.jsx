@@ -356,7 +356,7 @@ function useSlides() {
         key: 'hampers', kind: 'hampers', label: 'Gift hampers', href: '#hampers', cta: 'Build your hamper',
         kicker: 'Gifting · New', title: 'Create your own hamper',
         tagline: "A healthy hamper isn't just a gift. It's a gesture. Hand pick wholesome favourites and we'll make them into a Tropicai gift.",
-        tiles: [{ src: './media/hamper-sample.jpg' }],
+        tiles: [{ src: './media/hampers/grand-tropicai-photo.jpg' }],
       },
     ].filter((sl) => (sl.key !== 'fizzy' || FEATURES.sodas) && (sl.key !== 'hampers' || FEATURES.hampers))
   }, [fk])
@@ -554,7 +554,7 @@ function Banner() {
       onTouchEnd={(e) => { if (touch.current == null) return; const d = e.changedTouches[0].clientX - touch.current; if (Math.abs(d) > 40) { swiped.current = true; go(i + (d < 0 ? 1 : -1)) } touch.current = null }}>
       <div className="bn-track">
         {slides.map((s, k) => (
-          <SlideWrap key={s.key} all={s.kind === 'all'} href={s.href} cat={s.cat} className={`bn-slide bn-${s.kind}${k === i ? ' on' : ''}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}
+          <SlideWrap key={s.key} all={s.kind === 'all'} href={s.href} cat={s.cat} className={`bn-slide bn-${s.kind} bn-${s.key}${k === i ? ' on' : ''}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}
             onClickCapture={(e) => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false } }}>
             {s.kind === 'fizzy' && <Droplets count={60} seed={5} />}
             <div className="bn-inner">
@@ -967,7 +967,7 @@ function Hampers({ onStart, building }) {
       </div>
       <div className="hm-diy">
         <div className="hm-art" aria-hidden="true">
-          <img src="./media/hamper-sample.jpg" alt="" decoding="async" />
+          <img src="./media/hampers/grand-tropicai-photo.jpg" alt="The Grand Tropicai Christmas hamper" decoding="async" />
           <span className="hm-caption">Sample hamper</span>
         </div>
         <div className="hm-text">
