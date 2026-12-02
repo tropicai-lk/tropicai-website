@@ -1543,10 +1543,12 @@ html, body { overflow-x: clip; max-width: 100%; }
   --cream: #0e0b09; --paper: #17120e; --brown: #f1e6d2; --ink: #e3d8c6; --muted: #a8998a; --gold: #c9a45c;
   --line: rgba(201, 164, 92, .22); --raise: #16110d; --raise2: #1d1712;
 }
-.peanuts, .fizzy, .hampers, .process, .modal, .drawer, .zoom, .box-notice, .hm-drawer, .cart-drawer {
+.peanuts, .fizzy, .hampers, .process, .zoom {
   --cream: #f7f1e6; --paper: #efe4d0; --brown: #4a2f1d; --ink: #2b1d13; --muted: #7a6450; --gold: #b07a34;
 }
 .modal, .drawer, .box-notice { color: var(--ink); }
+.box-notice { --cream: #0e1f15; --paper: #15301f; --raise: #143022; --line: rgba(201, 164, 92, .28); background: radial-gradient(90% 60% at 50% 0%, #1d4a30 0%, transparent 70%), #0e1f15 !important; border: 1px solid var(--line); }
+.box-notice p { color: #b9c7b4 !important; }
 body { background: var(--cream); color: var(--ink); }
 ::selection { background: rgba(201, 164, 92, .35); }
 
@@ -1644,3 +1646,37 @@ body { background: var(--cream); color: var(--ink); }
 .banner .bn-grains .bn-btn { background: #56703f; border-color: #7a9a5c; color: #f2f5e8; box-shadow: 0 10px 26px -12px rgba(122, 154, 92, .7); }
 .banner .bn-hampers .bn-tiles.t1 { place-items: center; }
 .banner .bn-hampers .bn-tile { width: auto; height: 100%; max-width: 100%; aspect-ratio: 3 / 4; }
+
+/* dark pop ups: product view and cart; the hamper builder in deep Christmas green */
+.overlay, .scrim.show { background: rgba(5, 4, 3, .72); }
+.modal { background: #120e0b; border: 1px solid var(--line); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9); }
+.drawer { background: #120e0b; border-left: 1px solid var(--line); }
+.hamper-drawer { --cream: #0e1f15; --paper: #15301f; --raise: #143022; --raise2: #1a3a29; --line: rgba(201, 164, 92, .28);
+  background: radial-gradient(80% 50% at 50% 0%, #1d4a30 0%, transparent 70%), #0e1f15; }
+.x { background: #241d16; color: var(--gold); }
+.drawer-head { border-bottom-color: var(--line); }
+.drawer-head .x { background: var(--paper); color: var(--gold); }
+.lines li { border-bottom-color: var(--line); }
+.lines .ph { background: var(--paper); }
+.qty button { border-color: var(--line); color: var(--brown); }
+.form input, .form textarea, .form select { background: var(--paper); border-color: var(--line); color: var(--ink); }
+.form input::placeholder, .form textarea::placeholder { color: #7d7062; }
+.seg { background: var(--paper); }
+.seg button.on { background: var(--gold); color: #17110a; }
+.preview pre { background: var(--paper); color: var(--ink); }
+.benefits-wrap { border-top-color: var(--line); }
+.benefit { background: var(--raise); border-color: var(--line); }
+.benefit ul { color: #b3a491; }
+.label-wrap { background: var(--raise); border: 1px solid var(--line); }
+.last-order { background: var(--raise); border: 1px solid var(--line); color: var(--ink); }
+.hd-box { background: var(--raise); border-color: var(--line); color: var(--ink); }
+.hd-box.on { background: var(--raise2); border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201, 164, 92, .3); }
+.hd-box-img { background: #f4ede0; }
+.hd-total { border-top-color: var(--line); }
+.hd-disc strong { color: #8fd19a !important; }
+.hd-lost { color: #f08a7e; }
+.hd-empty { border-color: rgba(201, 164, 92, .4); }
+/* hamper slide photo: square, cropped from the top, always clear of the slide buttons */
+.banner .bn-hampers .bn-tile { height: calc(clamp(440px, 46vw, 560px) - 130px); width: auto; max-width: 100%; aspect-ratio: 1 / 1; align-self: center; justify-self: center; }
+.banner .bn-hampers .bn-tile img { object-position: 50% 100%; }
+@media (max-width: 900px) { .banner .bn-hampers .bn-tile { height: min(330px, 82vw); } }

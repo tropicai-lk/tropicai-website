@@ -14,7 +14,7 @@ LAYOUT: one fixed ratio page scaled with container units, section tabs above, co
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;font:16px/1.5 var(--sans);color:#f7f1e6;overflow:hidden;
-  background:radial-gradient(120% 80% at 50% 35%,#5a3a22 0%,var(--table) 60%,#140c07 100%);
+  background:radial-gradient(120% 80% at 50% 35%,#2a2019 0%,#0e0b09 60%,#050403 100%);
   display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
 .top{width:100%;max-width:980px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 2px}

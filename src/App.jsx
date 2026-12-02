@@ -658,8 +658,6 @@ function ProductCard({ p, qty, onAdd, onOpen }) {
           <span className="si">{p.sinhala}</span>
         </div>
         <SizePicker p={p} vi={vi} setVi={setVi} />
-        <p className="blurb">{p.blurb}</p>
-        {BENEFITS[p.id] && <button className="benefit-link" onClick={() => onOpen(p, 'benefits')}>See health benefits →</button>}
         <div className="card-foot">
           <span className={v.price == null ? 'price req' : 'price'}>{fmtPrice(v.price)}</span>
           {isSizeSoldOut(p.id, vi) ? <button className="btn small soldout-btn" disabled>Sold out</button> : (

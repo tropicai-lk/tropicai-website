@@ -65,6 +65,19 @@ section.block{scroll-margin-top:80px}
 .grid .so{color:#8a2a22;font-family:var(--sans);font-size:13px}
 @media(max-width:860px){.hero,.cols{grid-template-columns:1fr}.top nav{display:none}footer .cols3{grid-template-columns:1fr}}
 @media(max-width:560px){.top .btn{padding:10px 16px;font-size:13px}.brand .wm{height:19px}.brand img{height:34px}.hero img{aspect-ratio:4/3;max-height:320px}.hero{padding-top:14px}}
+/* dark theme, matching the main site */
+:root{--cream:#0e0b09;--paper:#17120e;--brown:#f1e6d2;--ink:#e3d8c6;--muted:#a8998a;--gold:#c9a45c;--line:rgba(201,164,92,.22);--raise:#16110d}
+.top{background:rgba(14,11,9,.88);border-bottom:1px solid var(--line)}.top nav a{color:#cbbda7}.top nav a:hover{color:var(--gold)}
+.brand .wm{filter:brightness(1.15)}
+.intro,details p,.grid p{color:#b3a491}
+table{background:var(--raise);border:1px solid var(--line)}th{background:#1d1712;color:#a8998a}th,td{border-bottom-color:var(--line)}
+.ghost{border-color:var(--gold);color:var(--brown)}
+section.block{border-top-color:var(--line)}
+details,.more a,.grid a{background:var(--raise);border:1px solid var(--line);box-shadow:0 20px 40px -28px rgba(0,0,0,.9)}
+.hero img,.pic{box-shadow:0 30px 60px -32px rgba(0,0,0,.9)}
+.jumps a{color:#cfe3c0;background:#16200f;border:1px solid rgba(160,190,140,.25)}
+footer{background:#070605;border-top:1px solid var(--line)}footer h3{color:#f1e6d2}
+.grid b s{color:#7d7062!important}
 `
 
 const NAV = `<nav><a href="/#shop">Shop</a><a href="${COLLECTIONS.sodas}">Ginger bug sodas</a><a href="${COLLECTIONS.peanuts}">Peanuts</a><a href="${COLLECTIONS.hampers}">Hampers</a><a href="/#faq">FAQ</a></nav>`
@@ -78,7 +91,7 @@ function head({ title, desc, url, image, extra = '', type, noindex }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
 <link rel="canonical" href="${url}" />
-${noindex ? '' : '<meta name="robots" content="index, follow, max-image-preview:large" />\n'}<meta name="theme-color" content="#4a2f1d" />
+${noindex ? '' : '<meta name="robots" content="index, follow, max-image-preview:large" />\n'}<meta name="theme-color" content="#0e0b09" />
 <link rel="icon" type="image/png" href="/favicon.png" />
 <meta property="og:type" content="${type || 'product'}" />
 ${noindex ? '<meta name="robots" content="noindex" />' : ''}
