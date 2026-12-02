@@ -394,21 +394,21 @@ export const MIN_BOX_PRICE = Math.min(...HAMPER_BOXES.map((b) => b.price))
 export const HAMPER_PRESETS = [
   // Listed by price, lowest first.
   {
-    id: 'healthy-rehearsal', tagline: 'A gentle start to healthier swaps.', contents: 'Olu haal 250g · Meneri 250g · Beli mal tea 200g · Kithul jaggery. A gentle week of healthier swaps, no pressure.', name: 'Basic Healthy Starter', emoji: '🌿',
+    id: 'healthy-rehearsal', tagline: 'A gentle start to healthier swaps.', contents: 'Olu haal 250g · Meneri 500g · Beli mal tea 100g · Kithul jaggery. A gentle week of healthier swaps, no pressure.', name: 'Basic Healthy Starter', emoji: '🌿',
     blurb: 'Try it, no pressure: beli mal tea with jaggery in the morning, olu haal kiribath, meneri instead of white rice.',
     // Jaggery is 2 slabs (450g) until a 250g jaggery size is on the site.
-    items: [['water-lily-rice', 2, 1], ['meneri-rice', 2, 1], ['bael-flower', 1, 1], ['kithul-jaggery', 0, 1]],
+    items: [['water-lily-rice', 2, 1], ['meneri-rice', 1, 1], ['bael-flower', 0, 1], ['kithul-jaggery', 0, 1]],
     image: m('hampers/healthy-starter.jpg'),
   },
   {
-    id: 'santas-sweet-box', tagline: 'For everyone with a sweet tooth.', contents: '12 Christmas chocolates · Spicy, chocolate & kithul peanuts · Peanut butter · Peanut chocolate spread · Pineapple ginger bug soda', name: "Santa's Sweet Box", emoji: '🎅',
-    blurb: 'A box of 12 Christmas chocolates, three flavoured peanut jars, both spreads and a ginger bug soda.',
-    items: [['choc-box-12', 0, 1], ['peanuts-spicy', 0, 1], ['peanuts-chocolate', 0, 1], ['peanuts-kithul', 0, 1], ['peanut-butter', 0, 1], ['peanut-choc-spread', 0, 1], ['soda-pineapple', 0, 1]],
+    id: 'santas-sweet-box', tagline: 'For everyone with a sweet tooth.', contents: '12 Christmas chocolates · Spicy, chocolate & kithul peanuts · Peanut butter · Peanut chocolate spread · 2 pineapple ginger bug sodas', name: "Santa's Sweet Box", emoji: '🎅',
+    blurb: 'A box of 12 Christmas chocolates, three flavoured peanut jars, both spreads and two pineapple ginger bug sodas.',
+    items: [['choc-box-12', 0, 1], ['peanuts-spicy', 0, 1], ['peanuts-chocolate', 0, 1], ['peanuts-kithul', 0, 1], ['peanut-butter', 0, 1], ['peanut-choc-spread', 0, 1], ['soda-pineapple', 0, 2]],
     image: m('hampers/santas-sweet-box-2.jpg'),
   },
   {
-    id: 'grand-tropicai', tagline: 'Sweet treats plus kithul from Lakshapana.', contents: "Everything in Santa's Sweet Box, plus kithul treacle 450g and kithul jaggery 450g", name: 'The Grand Tropicai Christmas', emoji: '🎄',
-    blurb: "Everything in Santa's Sweet Box, plus kithul treacle and kithul jaggery from Lakshapana.",
+    id: 'grand-tropicai', tagline: 'Sweet treats plus kithul from Lakshapana.', contents: '12 Christmas chocolates · Spicy, chocolate & kithul peanuts · Peanut butter · Peanut chocolate spread · Pineapple ginger bug soda · Kithul treacle 450g · Kithul jaggery 450g', name: 'The Grand Tropicai Christmas', emoji: '🎄',
+    blurb: 'Christmas chocolates, flavoured peanuts, both spreads and a pineapple ginger bug soda, plus kithul treacle and kithul jaggery from Lakshapana.',
     items: [['choc-box-12', 0, 1], ['peanuts-spicy', 0, 1], ['peanuts-chocolate', 0, 1], ['peanuts-kithul', 0, 1], ['peanut-butter', 0, 1], ['peanut-choc-spread', 0, 1], ['soda-pineapple', 0, 1], ['kithul-treacle', 0, 1], ['kithul-jaggery', 0, 1]],
     image: m('hampers/grand-tropicai-2.jpg'),
   },
