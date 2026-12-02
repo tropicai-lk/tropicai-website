@@ -224,7 +224,7 @@ export const CHOCOLATE_BOXES = [
 export const SOLD_OUT = []
 // Live sold out list from the "Tropicai stock" Google Sheet (Website feed tab), loaded in the browser.
 // Tick Sold out = Yes in the sheet and the shop shows it within minutes, no deploy needed.
-export const STOCK_SHEET_ID = '1GcY8NkXIy6ovM3lC9ouSXUoyrQLzFSVLsWovaiRsDmE'
+export const STOCK_SHEET_ID = '112z1o0R4RnLduxy0iLk11Ohc9-0UN6gFGFleAH6SlDI'
 const LIVE_SOLD = new Set()
 export const setLiveSoldOut = (ids) => { LIVE_SOLD.clear(); ids.forEach((i) => LIVE_SOLD.add(i)) }
 const soldKey = (k) => SOLD_OUT.includes(k) || LIVE_SOLD.has(k)
