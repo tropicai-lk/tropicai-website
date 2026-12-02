@@ -329,10 +329,10 @@ function useSlides() {
         tiles: [], ms: 10000,
       },
       {
-        key: 'raw', kind: 'raw', label: 'Farm harvest', href: '#shop', cta: 'Shop the harvest',
-        kicker: 'From the farm', title: 'Pure, natural harvest',
-        tagline: 'Kithul jaggery and treacle, beli mal, ranawara, olu haal and meneri, straight from Lakshapana and Thanamalwila.',
-        tiles: hero.map((p, j) => ({ src: p.image, focus: p.focus, name: ['Jaggery', 'Treacle', 'Beli Mal', 'Ranawara', 'Olu Haal', 'Meneri'][j] })),
+        key: 'kithul', kind: 'raw', label: 'Kithul', href: '#shop', cat: 'kithul', cta: 'Shop kithul',
+        kicker: 'From Lakshapana', title: 'Pure kithul',
+        tagline: 'Treacle, jaggery and flour from the kithul palms of Lakshapana. Tapped, boiled and set by hand, the old way.',
+        tiles: ['kithul-treacle', 'kithul-jaggery', 'kithul-flour'].map((id) => PRODUCTS.find((x) => x.id === id)).map((p, j) => ({ src: p.image, focus: p.focus, name: ['Treacle', 'Jaggery', 'Flour'][j] })),
       },
       {
         key: 'fizzy', kind: 'fizzy', label: 'Fizzy drinks', href: '#fizzy', cta: 'Explore the Fizzy Corner',
@@ -345,6 +345,12 @@ function useSlides() {
         kicker: 'Snack time', title: 'Flavoured peanuts',
         tagline: 'Classic, Chocolate, Kithul and Spicy. Real Thanamalwila peanuts, roasted and tossed in flavour. Plus peanut butter and chocolate peanut spread.',
         tiles: [{ src: './media/peanuts/banner-peanuts.jpg' }],
+      },
+      {
+        key: 'grains', kind: 'raw', label: 'Grains', href: '#shop', cat: 'grains', cta: 'Shop grains and teas',
+        kicker: 'From Thanamalwila', title: 'Grains and herbal teas',
+        tagline: 'Olu haal, meneri, beli mal and ranawara. Heirloom grains and herbal flowers, sun dried and packed with care.',
+        tiles: hero.slice(2).map((p, j) => ({ src: p.image, focus: p.focus, name: ['Beli Mal', 'Ranawara', 'Olu Haal', 'Meneri'][j] })),
       },
       {
         key: 'hampers', kind: 'hampers', label: 'Gift hampers', href: '#hampers', cta: 'Build your hamper',
@@ -414,6 +420,8 @@ function RangePuzzle({ run }) {
   const box = useRef(null)
   const [size, setSize] = useState({ w: 1200, h: 480, phone: false })
   const [go, setGo] = useState(false)
+  const [done, setDone] = useState(false)
+  const [hot, setHot] = useState(-1)
   useEffect(() => {
     const el = box.current
     const measure = () => {
@@ -428,7 +436,13 @@ function RangePuzzle({ run }) {
     const ro = new ResizeObserver(measure); ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  useEffect(() => { setGo(false); const t = requestAnimationFrame(() => requestAnimationFrame(() => setGo(true))); return () => cancelAnimationFrame(t) }, [run, size.phone])
+  useEffect(() => {
+    setGo(false); setDone(false); setHot(-1)
+    const t = requestAnimationFrame(() => requestAnimationFrame(() => setGo(true)))
+    const d = setTimeout(() => setDone(true), 5200)
+    return () => { cancelAnimationFrame(t); clearTimeout(d) }
+  }, [run, size.phone])
+  const canHover = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: hover)').matches
   const { w: W, h: H, phone } = size
   const list = RANGES.filter((r) => !r.feature || FEATURES[r.feature])
   const cols = phone || list.length <= 4 ? 2 : 3
@@ -436,9 +450,13 @@ function RangePuzzle({ run }) {
   const id = phone ? 'pzm' : 'pzd'
   const fs = phone ? 19 : 28, fs2 = phone ? 11.5 : 14.5
   const cell = (k) => pieces[k]
+  // the hovered piece is drawn last so it lifts above its neighbours
+  const order = list.map((_, k) => k).filter((k) => !done || k !== hot)
+  if (done && hot >= 0) order.push(hot)
+  const origin = (pc) => `${((pc.x0 + pc.x1) / 2).toFixed(0)}px ${((pc.y0 + pc.y1) / 2).toFixed(0)}px`
   return (
     <div className="pz-box" ref={box}>
-      <svg className={`pz${go ? ' go' : ''}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="list" aria-label="Everything Tropicai makes: kithul, fizzy drinks, peanuts, grains, chocolates and gift hampers">
+      <svg className={`pz${go ? ' go' : ''}${done ? ' done' : ''}${hot >= 0 ? ' hovering' : ''}`} onMouseLeave={() => setHot(-1)} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="list" aria-label="Everything Tropicai makes: kithul, fizzy drinks, peanuts, grains, chocolates and gift hampers">
         <defs>
           {pieces.map((pc, k) => <clipPath key={k} id={`${id}c${k}`}><path d={pc.d} /></clipPath>)}
           <linearGradient id={`${id}scrim`} x1="0" y1="0" x2="0" y2="1">
@@ -453,14 +471,15 @@ function RangePuzzle({ run }) {
           <clipPath id={`${id}frame`}><rect x="0" y="0" width={W} height={H} rx="20" /></clipPath>
         </defs>
         <g clipPath={`url(#${id}frame)`}>
-          {list.map((r, k) => {
+          {order.map((k) => {
+            const r = list[k]
             const pc = cell(k), cx = (pc.x0 + pc.x1) / 2 - W / 2, cy = (pc.y0 + pc.y1) / 2 - H / 2
             const len = Math.hypot(cx, cy) || 1, push = Math.min(W, H) * 0.42
-            const style = { '--i': k, '--fx': `${((cx / len) * push).toFixed(0)}px`, '--fy': `${((cy / len) * push + (k % 2 ? 30 : -24)).toFixed(0)}px`, '--fr': `${[-8, 6, -5, 9, -7, 5][k % 6]}deg` }
+            const style = { transformOrigin: origin(pc), '--i': k, '--fx': `${((cx / len) * push).toFixed(0)}px`, '--fy': `${((cy / len) * push + (k % 2 ? 30 : -24)).toFixed(0)}px`, '--fr': `${[-8, 6, -5, 9, -7, 5][k % 6]}deg` }
             // the knobs show the picture of the piece they fit into, so every photo stays a clean rectangle
             const near = list.map((q, j) => ({ q, c: cell(j) })).filter(({ c }) => c.x0 < pc.x1 + pc.pad && c.x1 > pc.x0 - pc.pad && c.y0 < pc.y1 + pc.pad && c.y1 > pc.y0 - pc.pad)
             return (
-              <a key={r.key} href={r.href} className="pz-piece" style={style} role="listitem" aria-label={`${r.name}: ${r.sub}`} onClick={() => pickShopCategory(r.cat)}>
+              <a key={r.key} href={r.href} className={`pz-piece${hot === k ? ' hot' : ''}`} style={style} onMouseEnter={() => canHover && done && setHot(k)} role="listitem" aria-label={`${r.name}: ${r.sub}`} onClick={() => pickShopCategory(r.cat)}>
                 <g clipPath={`url(#${id}c${k})`}>
                   {near.map(({ q, c }) => (
                     <g key={q.key}>
@@ -476,7 +495,7 @@ function RangePuzzle({ run }) {
           {list.map((r, k) => {
             const pc = cell(k)
             return (
-              <g key={r.key} className="pz-label" style={{ '--i': k }} aria-hidden="true">
+              <g key={r.key} className={`pz-label${hot === k ? ' hot' : ''}`} style={{ '--i': k, transformOrigin: origin(pc) }} aria-hidden="true">
                 <text x={pc.x0 + (phone ? 14 : 24)} y={pc.y1 - (phone ? 14 + fs2 + 6 : 24 + fs2 + 8)} className="pz-name" fontSize={fs}>{r.name}</text>
                 <text x={pc.x0 + (phone ? 14 : 25)} y={pc.y1 - (phone ? 14 : 24)} className="pz-sub" fontSize={fs2}>{phone ? r.short : r.sub}</text>
               </g>
@@ -490,8 +509,8 @@ function RangePuzzle({ run }) {
   )
 }
 
-function SlideWrap({ all, href, children, ...rest }) {
-  return all ? <div {...rest}>{children}</div> : <a href={href} {...rest}>{children}</a>
+function SlideWrap({ all, href, cat, children, ...rest }) {
+  return all ? <div {...rest}>{children}</div> : <a href={href} onClick={() => pickShopCategory(cat)} {...rest}>{children}</a>
 }
 
 function Banner() {
@@ -519,7 +538,7 @@ function Banner() {
       onTouchEnd={(e) => { if (touch.current == null) return; const d = e.changedTouches[0].clientX - touch.current; if (Math.abs(d) > 40) { swiped.current = true; go(i + (d < 0 ? 1 : -1)) } touch.current = null }}>
       <div className="bn-track">
         {slides.map((s, k) => (
-          <SlideWrap key={s.key} all={s.kind === 'all'} href={s.href} className={`bn-slide bn-${s.kind}${k === i ? ' on' : ''}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}
+          <SlideWrap key={s.key} all={s.kind === 'all'} href={s.href} cat={s.cat} className={`bn-slide bn-${s.kind}${k === i ? ' on' : ''}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}
             onClickCapture={(e) => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false } }}>
             {s.kind === 'fizzy' && <Droplets count={60} seed={5} />}
             <div className="bn-inner">
