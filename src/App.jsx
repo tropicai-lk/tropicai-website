@@ -323,8 +323,14 @@ function useSlides() {
     const hero = HERO_ORDER.map((id) => PRODUCTS.find((x) => x.id === id))
     return [
       {
-        key: 'raw', kind: 'raw', label: 'Raw products', href: '#shop', cta: 'Shop the harvest',
-        kicker: 'Raw product range', title: 'Pure, natural harvest',
+        key: 'all', kind: 'all', label: 'Everything', href: '#shop', cta: 'Tap a piece to explore',
+        kicker: 'Tropicai · Farm to doorstep', title: 'Everything we make',
+        tagline: 'Kithul, fizzy drinks, peanuts, grains, chocolates and gift hampers. Small batches from Lakshapana and Thanamalwila, made by hand.',
+        tiles: [], ms: 10000,
+      },
+      {
+        key: 'raw', kind: 'raw', label: 'Farm harvest', href: '#shop', cta: 'Shop the harvest',
+        kicker: 'From the farm', title: 'Pure, natural harvest',
         tagline: 'Kithul jaggery and treacle, beli mal, ranawara, olu haal and meneri, straight from Lakshapana and Thanamalwila.',
         tiles: hero.map((p, j) => ({ src: p.image, focus: p.focus, name: ['Jaggery', 'Treacle', 'Beli Mal', 'Ranawara', 'Olu Haal', 'Meneri'][j] })),
       },
@@ -350,6 +356,124 @@ function useSlides() {
   }, [fk])
 }
 
+
+// ===== Landing puzzle: every Tropicai range as one jigsaw that assembles piece by piece =====
+const RANGES = [
+  { key: 'kithul', name: 'Kithul', sub: 'Treacle, jaggery and flour', img: './media/kithul-treacle.jpg', href: '#shop', cat: 'kithul', pos: '50% 40%' },
+  { key: 'drinks', name: 'Fizzy drinks', sub: 'Ginger bug sodas', img: './media/fizzy/banner-fizzy.jpg', href: '#fizzy', feature: 'sodas', pos: '50% 45%' },
+  { key: 'peanuts', name: 'Peanuts', sub: 'Flavoured, butter and spreads', img: './media/peanuts/banner-peanuts.jpg', href: '#peanuts', pos: '50% 50%' },
+  { key: 'grains', name: 'Grains', sub: 'Rice, millet, legumes, teas', img: './media/water-lily-rice.jpg', href: '#shop', cat: 'grains', pos: '50% 50%' },
+  { key: 'chocolates', name: 'Chocolates', sub: 'Kithul, cardamom, peanut', img: './media/chocolates/shapes.jpg', href: '#chocolates', feature: 'chocolates', pos: '50% 50%' },
+  { key: 'hampers', name: 'Gift hampers', sub: 'Ready made or your own', img: './media/hampers/ultimate-tropicai.jpg', href: '#hampers', feature: 'hampers', pos: '50% 50%' },
+]
+
+// One jigsaw edge from a to b. s = +1 / -1 picks which side the knob sits on, 0 is a straight border.
+// The knob is symmetric, so walking the same edge backwards with -s draws the identical curve.
+function pzEdge(ax, ay, bx, by, s, base, c = 0.5) {
+  if (!s) return `L${bx} ${by}`
+  const L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L, nx = -dy, ny = dx
+  const S = Math.min(L, base), mx = ax + (bx - ax) * c, my = ay + (by - ay) * c
+  const P = (u, v) => `${(mx + dx * u * S + nx * v * S * s).toFixed(1)} ${(my + dy * u * S + ny * v * S * s).toFixed(1)}`
+  return `L${P(-0.13, 0)}C${P(-0.1, 0)} ${P(-0.07, 0.05)} ${P(-0.1, 0.1)}C${P(-0.16, 0.2)} ${P(-0.08, 0.27)} ${P(0, 0.27)}`
+    + `C${P(0.08, 0.27)} ${P(0.16, 0.2)} ${P(0.1, 0.1)}C${P(0.07, 0.05)} ${P(0.1, 0)} ${P(0.13, 0)}L${bx} ${by}`
+}
+
+function pzLayout(n, cols, W, H) {
+  const rows = []
+  for (let k = 0; k < n; k += cols) rows.push(Math.min(cols, n - k))
+  const rh = H / rows.length
+  const xs = rows.map((c) => Array.from({ length: c + 1 }, (_, j) => (W * j) / c))
+  const base = Math.min(W / cols, rh) * 0.72
+  // horizontal seam under row r: split at every column line of both rows, alternate knob direction per segment
+  const seams = rows.slice(0, -1).map((_, r) => {
+    const cuts = [...new Set([...xs[r], ...xs[r + 1]].map((x) => Math.round(x)))].sort((a, b) => a - b)
+    return cuts.slice(0, -1).map((x, j) => ({ x0: x, x1: cuts[j + 1], s: (j + r) % 2 ? 1 : -1 }))
+  })
+  const pieces = []
+  rows.forEach((c, r) => {
+    for (let j = 0; j < c; j++) {
+      const x0 = Math.round(xs[r][j]), x1 = Math.round(xs[r][j + 1]), y0 = Math.round(r * rh), y1 = Math.round((r + 1) * rh)
+      let d = `M${x0} ${y0}`
+      if (r === 0) d += `L${x1} ${y0}`
+      else seams[r - 1].filter((g) => g.x0 >= x0 && g.x1 <= x1).forEach((g) => { d += pzEdge(g.x0, y0, g.x1, y0, -g.s, base, 0.72) })
+      d += pzEdge(x1, y0, x1, y1, j < c - 1 ? ((j + r) % 2 ? 1 : -1) : 0, base, 0.4)
+      if (r === rows.length - 1) d += `L${x0} ${y1}`
+      else seams[r].filter((g) => g.x0 >= x0 && g.x1 <= x1).reverse().forEach((g) => { d += pzEdge(g.x1, y1, g.x0, y1, g.s, base, 0.28) })
+      d += pzEdge(x0, y1, x0, y0, j > 0 ? -((j - 1 + r) % 2 ? 1 : -1) : 0, base, 0.6) + 'Z'
+      pieces.push({ d, x0, y0, x1, y1, pad: base * 0.32 })
+    }
+  })
+  return pieces
+}
+
+function pickShopCategory(cat) {
+  if (cat) window.dispatchEvent(new CustomEvent('tropicai-cat', { detail: cat }))
+}
+
+function RangePuzzle({ run }) {
+  const [phone, setPhone] = useState(false)
+  const [go, setGo] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 900px)')
+    const f = () => setPhone(mq.matches)
+    f(); mq.addEventListener ? mq.addEventListener('change', f) : mq.addListener(f)
+    return () => (mq.removeEventListener ? mq.removeEventListener('change', f) : mq.removeListener(f))
+  }, [])
+  useEffect(() => { setGo(false); const t = requestAnimationFrame(() => requestAnimationFrame(() => setGo(true))); return () => cancelAnimationFrame(t) }, [run, phone])
+  const list = RANGES.filter((r) => !r.feature || FEATURES[r.feature])
+  const cols = list.length <= 4 ? 2 : 3
+  const W = 1200, H = Math.ceil(list.length / cols) * (phone ? 390 : 380)
+  const pieces = pzLayout(list.length, cols, W, H)
+  const id = phone ? 'pzm' : 'pzd'
+  const fs = phone ? 58 : 38, fs2 = phone ? 0 : 19
+  return (
+    <svg className={`pz${go ? ' go' : ''}`} viewBox={`-12 -12 ${W + 24} ${H + 24}`} preserveAspectRatio="xMidYMid meet" role="list" aria-label="Everything Tropicai makes">
+      <defs>
+        {pieces.map((pc, k) => <clipPath key={k} id={`${id}c${k}`}><path d={pc.d} /></clipPath>)}
+        <linearGradient id={`${id}scrim`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.45" stopColor="#1d1007" stopOpacity="0" />
+          <stop offset="1" stopColor="#1d1007" stopOpacity="0.78" />
+        </linearGradient>
+        <linearGradient id={`${id}sheen`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff6dc" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id={`${id}frame`}><rect x="0" y="0" width={W} height={H} rx="22" /></clipPath>
+      </defs>
+      <g clipPath={`url(#${id}frame)`}>
+        {list.map((r, k) => {
+          const pc = pieces[k], cx = (pc.x0 + pc.x1) / 2 - W / 2, cy = (pc.y0 + pc.y1) / 2 - H / 2
+          const len = Math.hypot(cx, cy) || 1, push = phone ? 230 : 190
+          const style = { '--i': k, '--fx': `${((cx / len) * push).toFixed(0)}px`, '--fy': `${((cy / len) * push + (k % 2 ? 40 : -30)).toFixed(0)}px`, '--fr': `${[-9, 7, -6, 10, -8, 6][k % 6]}deg` }
+          const [px, py] = r.pos.split(' ').map((v) => parseFloat(v) / 100)
+          return (
+            <a key={r.key} href={r.href} className="pz-piece" style={style} role="listitem" aria-label={`${r.name}: ${r.sub}`} onClick={() => pickShopCategory(r.cat)}>
+              <g clipPath={`url(#${id}c${k})`}>
+                <rect x={pc.x0 - pc.pad} y={pc.y0 - pc.pad} width={pc.x1 - pc.x0 + 2 * pc.pad} height={pc.y1 - pc.y0 + 2 * pc.pad} fill="#e9dcc3" />
+                <image href={r.img} x={pc.x0 - pc.pad} y={pc.y0 - pc.pad} width={pc.x1 - pc.x0 + 2 * pc.pad} height={pc.y1 - pc.y0 + 2 * pc.pad}
+                  preserveAspectRatio={`x${px < 0.34 ? 'Min' : px > 0.66 ? 'Max' : 'Mid'}Y${py < 0.34 ? 'Min' : py > 0.66 ? 'Max' : 'Mid'} slice`} />
+                <rect className="pz-scrim" x={pc.x0 - pc.pad} y={pc.y0 - pc.pad} width={pc.x1 - pc.x0 + 2 * pc.pad} height={pc.y1 - pc.y0 + 2 * pc.pad} fill={`url(#${id}scrim)`} />
+              </g>
+              <path className="pz-seam" d={pc.d} />
+              <g className="pz-label">
+                <text x={pc.x0 + (phone ? 22 : 26)} y={pc.y1 - (phone ? 26 : 30 + fs2 + 8)} className="pz-name" fontSize={fs}>{phone ? r.name.replace('Gift hampers', 'Hampers').replace('Fizzy drinks', 'Drinks') : r.name}</text>
+                {!phone && <text x={pc.x0 + 27} y={pc.y1 - 30} className="pz-sub" fontSize={fs2}>{r.sub}</text>}
+              </g>
+            </a>
+          )
+        })}
+        <rect className="pz-sheen" x={-W * 0.5} y="0" width={W * 0.35} height={H} fill={`url(#${id}sheen)`} style={{ '--n': list.length, '--w': `${W * 1.6}px` }} />
+      </g>
+      <rect className="pz-frame" x="0" y="0" width={W} height={H} rx="22" />
+    </svg>
+  )
+}
+
+function SlideWrap({ all, href, children, ...rest }) {
+  return all ? <div {...rest}>{children}</div> : <a href={href} {...rest}>{children}</a>
+}
+
 function Banner() {
   const slides = useSlides()
   const [i, setI] = useState(0)
@@ -363,9 +487,11 @@ function Banner() {
   useEffect(() => {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (paused || reduce) return
-    const t = setInterval(() => setI((x) => (x + 1) % n), 6000)
-    return () => clearInterval(t)
-  }, [paused, n])
+    const t = setTimeout(() => setI((x) => (x + 1) % n), (slides[i] && slides[i].ms) || 6000)
+    return () => clearTimeout(t)
+  }, [paused, n, i])
+  const [runs, setRuns] = useState(0)
+  useEffect(() => { if (slides[i] && slides[i].kind === 'all') setRuns((r) => r + 1) }, [i])
   return (
     <section className="banner" id="top" aria-roledescription="carousel" aria-label="Our product ranges"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
@@ -373,8 +499,8 @@ function Banner() {
       onTouchEnd={(e) => { if (touch.current == null) return; const d = e.changedTouches[0].clientX - touch.current; if (Math.abs(d) > 40) { swiped.current = true; go(i + (d < 0 ? 1 : -1)) } touch.current = null }}>
       <div className="bn-track">
         {slides.map((s, k) => (
-          <a key={s.key} href={s.href} className={`bn-slide bn-${s.kind}${k === i ? ' on' : ''}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}
-            onClick={(e) => { if (swiped.current) { e.preventDefault(); swiped.current = false } }}>
+          <SlideWrap key={s.key} all={s.kind === 'all'} href={s.href} className={`bn-slide bn-${s.kind}${k === i ? ' on' : ''}`} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1}
+            onClickCapture={(e) => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false } }}>
             {s.kind === 'fizzy' && <Droplets count={60} seed={5} />}
             <div className="bn-inner">
               <div className="bn-text">
@@ -385,16 +511,16 @@ function Banner() {
                   <span className="btn bn-btn">{s.cta} →</span>
                 </div>
               </div>
-              <div className={`bn-tiles t${s.tiles.length}`}>
+              {s.kind === 'all' ? <div className="bn-tiles bn-puzzle"><RangePuzzle run={k === i ? runs : -1} /></div> : <div className={`bn-tiles t${s.tiles.length}`}>
                 {s.tiles.map((t, j) => (
                   <div key={j} className="bn-tile" style={{ '--d': `${j * 70}ms` }}>
                     {seen.has(k) && <img src={t.src} alt="" decoding="async" fetchPriority={k === 0 && j === 0 ? 'high' : undefined} style={{ objectPosition: t.focus || 'center' }} />}
                     {t.name && <span>{t.name}</span>}
                   </div>
                 ))}
-              </div>
+              </div>}
             </div>
-          </a>
+          </SlideWrap>
         ))}
       </div>
       <button className="bn-nav prev" onClick={() => go(i - 1)} aria-label="Previous slide">‹</button>
@@ -403,7 +529,7 @@ function Banner() {
         {slides.map((s, k) => (
           <button key={s.key} role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => go(k)}>
             {s.label}
-            {k === i && !paused && <span className="rail-bar" key={i} />}
+            {k === i && !paused && <span className="rail-bar" key={i} style={{ animationDuration: `${(s.ms || 6000) / 1000}s` }} />}
           </button>
         ))}
       </div>
@@ -494,6 +620,11 @@ function ProductCard({ p, qty, onAdd, onOpen }) {
 
 function Shop({ cart, add, open }) {
   const [cat, setCat] = useState('all')
+  useEffect(() => {
+    const f = (e) => setCat(e.detail)
+    window.addEventListener('tropicai-cat', f)
+    return () => window.removeEventListener('tropicai-cat', f)
+  }, [])
   const list = PRODUCTS.filter((p) => cat === 'all' || p.category === cat)
   const more = MORE_PRODUCTS.filter((p) => cat === 'all' || p.category === cat)
   return (
