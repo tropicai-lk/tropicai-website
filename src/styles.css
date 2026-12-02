@@ -1534,3 +1534,100 @@ html, body { overflow-x: clip; max-width: 100%; }
   .pz-piece:hover .pz-scrim { opacity: 1; }
   .pz-piece:hover .pz-name { text-decoration: none; }
 }
+
+/* ===================== Dark site theme =====================
+   The page, menus, shop, story and FAQ go dark to match the landing carousel.
+   Sections with their own look (Fizzy Corner, peanuts, chocolates, hampers, how kithul is made)
+   and the pop ups get the original light palette back, so they stay exactly as they were. */
+:root {
+  --cream: #0e0b09; --paper: #17120e; --brown: #f1e6d2; --ink: #e3d8c6; --muted: #a8998a; --gold: #c9a45c;
+  --line: rgba(201, 164, 92, .22); --raise: #16110d; --raise2: #1d1712;
+}
+.peanuts, .fizzy, .hampers, .process, .modal, .drawer, .zoom, .box-notice, .hm-drawer, .cart-drawer {
+  --cream: #f7f1e6; --paper: #efe4d0; --brown: #4a2f1d; --ink: #2b1d13; --muted: #7a6450; --gold: #b07a34;
+}
+.modal, .drawer, .box-notice { color: var(--ink); }
+body { background: var(--cream); color: var(--ink); }
+::selection { background: rgba(201, 164, 92, .35); }
+
+/* top bar, header and menus */
+.announce { background: #070605; color: #bfb19c; border-bottom: 1px solid var(--line); }
+.announce a { color: var(--gold); }
+.header { background: rgba(14, 11, 9, .86); border-bottom: 1px solid var(--line); box-shadow: none; }
+.wordmark { color: var(--gold); }
+.nav a, .nav button { color: #cbbda7; }
+.nav a:hover, .nav button:hover { color: var(--gold); }
+.cart-btn { background: var(--gold); color: #17110a; }
+.badge { background: #f1e6d2; color: #17110a; }
+.nav-menu, .mnav, .finder { background: #14100c; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8); }
+.nav-menu a:hover, .mnav a:hover { background: rgba(201, 164, 92, .1); }
+.fd-search { background: #1d1712; border: 1px solid var(--line); color: var(--ink); }
+.fd-search input { color: var(--ink); background: transparent; }
+.header button[aria-label="Menu"], .menu-btn, .burger { color: var(--ivory, #f1e6d2); border-color: var(--line); background: transparent; }
+
+/* buttons and chips */
+.btn.primary { background: var(--gold); color: #17110a; }
+.btn.primary:hover { background: #d8b571; }
+.btn.ghost { border-color: var(--gold); color: var(--brown); }
+.chip { border-color: var(--line); color: #cbbda7; }
+.chip.on { background: var(--gold); border-color: var(--gold); color: #17110a; }
+.size-pill { border-color: var(--line); color: #e3d8c6; }
+.size-pill.on { background: var(--gold); border-color: var(--gold); color: #17110a; }
+.eyebrow { color: var(--gold); }
+
+/* shop */
+.card { background: var(--raise); border: 1px solid var(--line); box-shadow: 0 24px 50px -32px rgba(0, 0, 0, .9); }
+.card-img { background: #0b0907; }
+.origin-pill, .origin-chip { background: rgba(14, 11, 9, .78); color: #e8d9bd; border: 1px solid var(--line); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.more { background: var(--raise); border: 1px solid var(--line); }
+.more-item { background: var(--raise2); border-color: var(--line); color: var(--ink); }
+
+/* intro, Good Market, story, FAQ, footer */
+.gm { background: linear-gradient(180deg, var(--cream), #10140e); }
+.gm-hero { background: linear-gradient(135deg, #141a12, #10150f); border: 1px solid rgba(160, 190, 140, .22); }
+.gm-hero strong { color: #cfe3c0; } .gm-hero span { color: #9fb197; }
+.gm-hero-links button, .gm-hero-links a { color: #b9d6a6; }
+.st-founders figcaption { background: rgba(14, 11, 9, .8); color: #f1e6d2; border: 1px solid var(--line); }
+.st-stall { background: #f4ead8; }
+.st-stall figcaption { color: #4a2f1d; }
+.st-founders img { box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9); }
+.review-btn { background: var(--raise2); color: var(--ink); border: 1px solid var(--line); }
+.review-band { background: var(--raise); border: 1px solid var(--line); }
+.faq-item { background: var(--raise); border: 1px solid var(--line); color: var(--ink); }
+.faq-item summary, .faq-item button { color: var(--brown); }
+.footer { background: #070605; color: #a8998a; border-top: 1px solid var(--line); }
+.footer h4 { color: #f1e6d2; }
+
+/* phone helpers */
+.shop .shelf-tile { background: var(--raise); border-color: var(--line); color: var(--ink); }
+.shop .shelf-bar { background: rgba(14, 11, 9, .9); border-color: var(--line); color: var(--ink); }
+.shop .shelf-bar button { color: var(--gold); border-color: var(--line); background: transparent; }
+.to-top { background: rgba(20, 16, 12, .92); color: var(--gold); border: 1px solid var(--line); }
+.qn, .quicknav { background: rgba(14, 11, 9, .92); border-bottom: 1px solid var(--line); }
+.qn-chips a, .qn-chips button { color: #cbbda7; border-color: var(--line); background: transparent; }
+.qn-chips .on, .qn-chips a.on { background: var(--gold); color: #17110a; border-color: var(--gold); }
+.qn-find { background: var(--gold); color: #17110a; border: 0; }
+
+/* the hamper slide button stands apart from the other outline buttons */
+.banner .bn-hampers .bn-btn { background: #7d1d27; border-color: #b8323f; color: #fbeee0; box-shadow: 0 10px 26px -12px rgba(184, 50, 63, .8); }
+
+/* dark theme: text and panels that had fixed light colours */
+.blurb, .st-text p, .regions p, .faq-item p, .label-wrap p:not(.eyebrow) { color: #b3a491; }
+.regions div { background: var(--raise); border: 1px solid var(--line); border-top: 3px solid var(--gold); }
+.regions h3, .regions h4, .regions strong { color: var(--brown); }
+.faq-tabs button { background: var(--raise); border-color: var(--line); color: #d9ccb6; }
+.faq-tabs button span { background: #2a221a; color: #e3d8c6; }
+.faq-tabs button.on { background: var(--gold); border-color: var(--gold); color: #17110a; }
+.faq-tabs button.on span { background: #17110a; color: var(--gold); }
+.faq-ask { background: linear-gradient(135deg, #141a12, #10150f); border-color: rgba(160, 190, 140, .22); }
+.faq-ask strong { color: #cfe3c0; } .faq-ask span { color: #9fb197; }
+.social-foot a { color: #e3d8c6; background: rgba(201, 164, 92, .1); border: 1px solid var(--line); }
+.social-foot a:hover { background: rgba(201, 164, 92, .2); }
+.review-btn { color: #e3d8c6; }
+.st-sign { color: var(--gold); }
+.mnav .x, .finder .x { background: #241d16; color: var(--gold); border: 1px solid var(--line); }
+@media (max-width: 860px) {
+  .qnav { background: rgba(14, 11, 9, .92) !important; border-bottom: 1px solid var(--line); }
+  .qnav .qn-chip { background: rgba(255, 255, 255, .04); color: #d9ccb6; border: 1px solid var(--line); }
+  .qnav .qn-chip.on { background: var(--gold); color: #17110a; border-color: var(--gold); }
+}

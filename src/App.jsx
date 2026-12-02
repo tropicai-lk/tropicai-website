@@ -436,11 +436,27 @@ function RangePuzzle({ run }) {
     const ro = new ResizeObserver(measure); ro.observe(el)
     return () => ro.disconnect()
   }, [])
+  // start the reveal only once the photos are ready and the puzzle is actually on screen,
+  // so nobody sees empty pieces fly in or misses the assembly while the tab is in the background
   useEffect(() => {
     setGo(false); setDone(false); setHot(-1)
-    const t = requestAnimationFrame(() => requestAnimationFrame(() => setGo(true)))
-    const d = setTimeout(() => setDone(true), 5200)
-    return () => { cancelAnimationFrame(t); clearTimeout(d) }
+    if (run < 0) return
+    let off = false, d = 0
+    const imgs = RANGES.map((r) => new Promise((res) => { const im = new Image(); im.onload = im.onerror = res; im.src = r.img }))
+    const ready = Promise.race([Promise.all(imgs), new Promise((res) => setTimeout(res, 3000))])
+    const seen = new Promise((res) => {
+      const el = box.current
+      const check = () => { const r = el.getBoundingClientRect(); return document.visibilityState === 'visible' && r.bottom > 0 && r.top < window.innerHeight }
+      if (check()) return res()
+      const io = new IntersectionObserver(() => { if (check()) { io.disconnect(); document.removeEventListener('visibilitychange', v); res() } })
+      const v = () => { if (check()) { io.disconnect(); document.removeEventListener('visibilitychange', v); res() } }
+      io.observe(el); document.addEventListener('visibilitychange', v)
+    })
+    Promise.all([ready, seen]).then(() => {
+      if (off) return
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (!off) { setGo(true); d = setTimeout(() => setDone(true), 5200) } }))
+    })
+    return () => { off = true; clearTimeout(d) }
   }, [run, size.phone])
   const canHover = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: hover)').matches
   const { w: W, h: H, phone } = size
