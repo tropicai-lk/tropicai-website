@@ -1008,9 +1008,9 @@ function FizzyCorner({ cart, add, open }) {
           {DRINKS.map((p) => <FizzyCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
         </Shelf>
         <div className="fz-process">
-          <div><b>01</b><h4>The ginger bug</h4><p>Fresh grated ginger is fed and left to ferment until it becomes a lively, bubbling starter culture.</p></div>
-          <div><b>02</b><h4>Real fruit</h4><p>Pineapple, mango, pomegranate, sweet orange, watermelon and lime, pressed fresh and sweetened only with bee honey.</p></div>
-          <div><b>03</b><h4>Natural fizz</h4><p>The bug ferments the fruit in the bottle, creating its own gentle sparkle. Best served chilled.</p></div>
+          <div><b>01</b><h4>The ginger bug</h4><p><span className="fzp-long">Fresh grated ginger is fed and left to ferment until it becomes a lively, bubbling starter culture.</span><span className="fzp-short">Fresh ginger becomes a live, bubbly starter</span></p></div>
+          <div><b>02</b><h4>Real fruit</h4><p><span className="fzp-long">Pineapple, mango, pomegranate, sweet orange, watermelon and lime, pressed fresh and sweetened only with bee honey.</span><span className="fzp-short">Fresh fruit, sweetened only with bee honey</span></p></div>
+          <div><b>03</b><h4>Natural fizz</h4><p><span className="fzp-long">The bug ferments the fruit in the bottle, creating its own gentle sparkle. Best served chilled.</span><span className="fzp-short">Ferments in the bottle. Serve chilled</span></p></div>
         </div>
       </div>
     </section>
