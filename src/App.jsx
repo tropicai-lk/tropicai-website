@@ -167,6 +167,154 @@ function Header({ count, onCart }) {
   )
 }
 
+
+// ===== Phone navigation: sticky category bar, product finder and back to top =====
+const QUICK_SECTIONS = [
+  { id: 'shop', label: 'Kithul & grains', icon: '🌾' },
+  { id: 'peanuts', label: 'Peanuts', icon: '🥜' },
+  { id: 'fizzy', label: 'Fizzy', icon: '🫧', feature: 'sodas' },
+  { id: 'chocolates', label: 'Chocolates', icon: '🍫', feature: 'chocolates' },
+  { id: 'hampers', label: 'Hampers', icon: '🎁', feature: 'hampers' },
+  { id: 'story', label: 'Our story', icon: '👨‍🌾' },
+  { id: 'faq', label: 'FAQ', icon: '❓' },
+  { id: 'contact', label: 'Contact', icon: '📞' },
+]
+const quickSections = () => QUICK_SECTIONS.filter((x) => !x.feature || FEATURES[x.feature])
+
+function useScrollState() {
+  const [st, setSt] = useState({ y: 0, active: '' })
+  useEffect(() => {
+    let raf = 0
+    const read = () => {
+      raf = 0
+      const y = window.scrollY
+      const probe = y + 140
+      let active = ''
+      for (const sct of quickSections()) {
+        const el = document.getElementById(sct.id)
+        if (el && el.offsetTop <= probe) active = sct.id
+      }
+      setSt((o) => (Math.abs(o.y - y) < 40 && o.active === active ? o : { y, active }))
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(read) }
+    read()
+    window.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('resize', on)
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf) }
+  }, [])
+  return st
+}
+
+function QuickNav({ onFind }) {
+  const { y, active } = useScrollState()
+  const bar = useRef(null)
+  // Stay out of the way on arrival (a QR code landing on #hampers keeps its full first screen) until the visitor scrolls.
+  const [moved, setMoved] = useState(false)
+  useEffect(() => {
+    const go = () => setMoved(true)
+    const evs = ['touchmove', 'wheel', 'keydown']
+    evs.forEach((e) => window.addEventListener(e, go, { passive: true, once: true }))
+    return () => evs.forEach((e) => window.removeEventListener(e, go))
+  }, [])
+  const show = y > 520 && moved
+  useEffect(() => {
+    const set = () => { const h = document.querySelector('.header'); if (h) document.documentElement.style.setProperty('--hdr', `${h.offsetHeight}px`) }
+    set(); window.addEventListener('resize', set)
+    return () => window.removeEventListener('resize', set)
+  }, [])
+  useEffect(() => {
+    const b = bar.current
+    const chip = b && b.querySelector('.qn-chip.on')
+    if (chip) b.scrollTo({ left: chip.offsetLeft - 56, behavior: 'smooth' })
+  }, [active])
+  return (
+    <>
+      <nav className={show ? 'qnav show' : 'qnav'} aria-label="Jump to a section" aria-hidden={!show}>
+        <button className="qn-find" onClick={onFind} aria-label="Find a product" tabIndex={show ? 0 : -1}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        </button>
+        <div className="qn-chips" ref={bar}>
+          {quickSections().map((sct) => (
+            <a key={sct.id} href={`#${sct.id}`} className={active === sct.id ? 'qn-chip on' : 'qn-chip'} tabIndex={show ? 0 : -1}>
+              <span aria-hidden="true">{sct.icon}</span>{sct.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+      <button className={y > 1600 ? 'to-top show' : 'to-top'} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to top" tabIndex={y > 1600 ? 0 : -1}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 14 6-6 6 6" /></svg>
+        <span>Top</span>
+      </button>
+    </>
+  )
+}
+
+const FINDER_GROUPS = () => [
+  { title: 'Kithul, grains & herbal teas', items: PRODUCTS },
+  { title: 'Peanuts & spreads', items: [...PEANUTS, ...SPREADS] },
+  ...(FEATURES.sodas ? [{ title: 'Ginger bug sodas', items: DRINKS }] : []),
+  ...(FEATURES.chocolates ? [{ title: 'Christmas chocolates', items: [...CHOCOLATES, ...CHOCOLATE_BOXES] }] : []),
+]
+const norm = (t) => String(t || '').toLowerCase()
+
+function Finder({ open, onClose, onPick }) {
+  const [q, setQ] = useState('')
+  const input = useRef(null)
+  useEffect(() => { if (open) { setQ(''); setTimeout(() => input.current && input.current.focus(), 250) } }, [open])
+  useEffect(() => {
+    if (!open) return
+    const k = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [open, onClose])
+  const words = norm(q).split(/\s+/).filter(Boolean)
+  const match = (p) => {
+    const hay = norm([p.name, p.short, p.sinhala, p.category, p.origin, p.taste, (p.tags || []).join(' '), p.variants.map((v) => v.label).join(' ')].join(' '))
+    return words.every((w) => hay.includes(w))
+  }
+  const groups = FINDER_GROUPS().map((g) => ({ ...g, items: g.items.filter(match) })).filter((g) => g.items.length)
+  const showHampers = FEATURES.hampers && (!words.length || words.some((w) => 'hamper gift box christmas'.includes(w)))
+  const from = (p) => { const pr = p.variants.map((v) => v.price).filter((x) => x != null); return pr.length ? (pr.length > 1 ? `from ${fmt(Math.min(...pr))}` : fmt(pr[0])) : 'price on request' }
+  return (
+    <>
+      <div className={open ? 'scrim show' : 'scrim'} onClick={onClose} />
+      <div className={open ? 'finder open' : 'finder'} role="dialog" aria-modal="true" aria-label="Find a product" aria-hidden={!open}>
+        <div className="fd-head">
+          <span className="fd-grab" aria-hidden="true" />
+          <div className="fd-search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search treacle, tea, soda..." enterKeyHint="search" aria-label="Search products" />
+            {q && <button className="fd-clear" onClick={() => setQ('')} aria-label="Clear search">×</button>}
+          </div>
+          <button className="fd-close" onClick={onClose}>Close</button>
+        </div>
+        <div className="fd-list">
+          {showHampers && (
+            <a className="fd-hamper" href="#hampers" onClick={onClose}>
+              <span aria-hidden="true">🎁</span><span><b>Christmas hampers</b><small>Ready made at {Math.round(PRESET_DISCOUNT * 100)}% off, or build your own</small></span><em>›</em>
+            </a>
+          )}
+          {groups.map((g) => (
+            <div key={g.title} className="fd-group">
+              <p className="fd-title">{g.title}</p>
+              {g.items.map((p) => (
+                <button key={p.id} className={isSoldOut(p.id) ? 'fd-item sold' : 'fd-item'} onClick={() => onPick(p)}>
+                  <img src={p.image} alt="" loading="lazy" decoding="async" />
+                  <span className="fd-text"><b>{p.name}</b><small>{p.sinhala ? `${p.sinhala} · ` : ''}{p.variants.map((v) => v.label).filter(Boolean).join(' / ')}</small></span>
+                  <span className="fd-price">{isSoldOut(p.id) ? 'Sold out' : from(p)}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+          {!groups.length && !showHampers && (
+            <div className="fd-empty"><p>Nothing found for "{q}".</p><p>Ask us on WhatsApp, we may have it at the stall.</p><a className="btn small primary" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi Tropicai, do you have ${q}?`)}`} target="_blank" rel="noreferrer">Ask on WhatsApp</a></div>
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
+
 const HERO_ORDER = ['kithul-jaggery', 'kithul-treacle', 'bael-flower', 'ranawara', 'water-lily-rice', 'meneri-rice']
 
 function useSlides() {
@@ -1350,6 +1498,7 @@ export default function App() {
   const [certOpen, setCertOpen] = useState(false)
   const openModal = (p, sec = null) => { setSection(sec); setModal(p); track('view_item', { items: [{ item_id: p.id, item_name: p.name }] }) }
   const [toast, setToast] = useState('')
+  const [finder, setFinder] = useState(false)
   const [hampers, setHampers] = useState([])
   const [draft, setDraft] = useState(null)
   const [hamperOpen, setHamperOpen] = useState(false)
@@ -1415,8 +1564,8 @@ export default function App() {
 
   useEffect(() => { if (!loaded.current) return; try { localStorage.setItem(CART_KEY, JSON.stringify(cart)) } catch { /* ignore */ } }, [cart])
   useEffect(() => {
-    document.body.style.overflow = cartOpen || modal || certOpen || hamperOpen ? 'hidden' : ''
-  }, [cartOpen, modal, certOpen, hamperOpen])
+    document.body.style.overflow = cartOpen || modal || certOpen || hamperOpen || finder ? 'hidden' : ''
+  }, [cartOpen, modal, certOpen, hamperOpen, finder])
 
   const count = useMemo(() => Object.values(cart).reduce((a, b) => a + b, 0) + hampers.length, [cart, hampers])
   const add = (id, vi = 0) => {
@@ -1444,10 +1593,13 @@ export default function App() {
   })
 
   const draftCount = draft ? hamperCount(draft) : 0
+  useEffect(() => { document.documentElement.classList.toggle('has-hbar', !!(draft && FEATURES.hampers && !hamperOpen && !cartOpen)) }, [draft, hamperOpen, cartOpen])
   return (
     <HamperCtx.Provider value={!!draft}>
       <div className="announce">Fresh harvest from Lakshapana and Thanamalwila · {FEATURES.sodas && <><a href="#fizzy">New: Fizzy Corner sodas</a> · </>}Order on WhatsApp {WHATSAPP_DISPLAY}</div>
       <Header count={count} onCart={() => setCartOpen(true)} />
+      <QuickNav onFind={() => setFinder(true)} />
+      <Finder open={finder} onClose={() => setFinder(false)} onPick={(p) => { setFinder(false); openModal(p) }} />
       <main>
         <Banner />
         <Intro onViewCert={() => setCertOpen(true)} />
