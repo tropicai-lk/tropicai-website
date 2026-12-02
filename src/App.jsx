@@ -508,9 +508,9 @@ function Shop({ cart, add, open }) {
           <button key={c.id} className={cat === c.id ? 'chip on' : 'chip'} onClick={() => setCat(c.id)}>{c.label}</button>
         ))}
       </div>
-      <div className="grid">
+      <Shelf items={list} cart={cart} gridClass="grid" label="Products">
         {list.map((p) => <ProductCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
-      </div>
+      </Shelf>
       {more.length > 0 && (
         <div className="more">
           <h3>Also from our farms</h3>
@@ -530,6 +530,79 @@ function Shop({ cart, add, open }) {
         </div>
       )}
     </section>
+  )
+}
+
+
+// ===== Phone shelves: a small tile menu of a section's products, opening into a swipeable carousel =====
+// Desktop shows the normal grid; on phones the same cards become a carousel, so each card exists once.
+const OPEN_SHELVES = new Set()
+function Shelf({ items, cart, gridClass, label, dark = false, children }) {
+  const [mode, setMode] = useState('menu')
+  const [idx, setIdx] = useState(0)
+  const wrap = useRef(null)
+  const track = useRef(null)
+  const ids = items.map((p) => p.id).join(',')
+  useEffect(() => { setMode('menu'); setIdx(0) }, [ids])
+  // While an open carousel is on screen, the floating Top button would cover Add to cart, so hide it.
+  useEffect(() => {
+    if (mode !== 'detail' || !track.current || !('IntersectionObserver' in window)) return
+    const el = track.current
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) OPEN_SHELVES.add(el); else OPEN_SHELVES.delete(el)
+      document.documentElement.classList.toggle('shelf-open', OPEN_SHELVES.size > 0)
+    }, { threshold: 0.15 })
+    io.observe(el)
+    return () => { io.disconnect(); OPEN_SHELVES.delete(el); document.documentElement.classList.toggle('shelf-open', OPEN_SHELVES.size > 0) }
+  }, [mode])
+  const slides = () => (track.current ? [...track.current.children] : [])
+  const goTo = (i, smooth = true) => {
+    const el = slides()[i]
+    if (el && track.current) track.current.scrollTo({ left: el.offsetLeft - track.current.offsetLeft, behavior: smooth ? 'smooth' : 'instant' })
+  }
+  const bringIntoView = () => {
+    const w = wrap.current
+    if (!w) return
+    const top = w.getBoundingClientRect().top + window.scrollY - 140
+    window.scrollTo({ top, behavior: 'smooth' })
+  }
+  const open = (i) => {
+    setIdx(i); setMode('detail')
+    requestAnimationFrame(() => requestAnimationFrame(() => { goTo(i, false); bringIntoView() }))
+  }
+  const back = () => { setMode('menu'); requestAnimationFrame(bringIntoView) }
+  const onScroll = () => {
+    const t = track.current
+    if (!t) return
+    const mid = t.scrollLeft + t.clientWidth / 2
+    let best = 0, dist = Infinity
+    slides().forEach((el, i) => { const c = el.offsetLeft - t.offsetLeft + el.clientWidth / 2; const d = Math.abs(c - mid); if (d < dist) { dist = d; best = i } })
+    if (best !== idx) setIdx(best)
+  }
+  const step = (d) => { const n = Math.max(0, Math.min(items.length - 1, idx + d)); setIdx(n); goTo(n) }
+  const from = (p) => { const pr = p.variants.map((v) => v.price).filter((x) => x != null); return pr.length ? (pr.length > 1 ? `from ${fmt(Math.min(...pr))}` : fmt(pr[0])) : 'Ask' }
+  return (
+    <div ref={wrap} className={`shelf ${mode}${dark ? ' dark' : ''}`}>
+      <div className="shelf-menu" role="list" aria-label={label}>
+        {items.map((p, i) => {
+          const q = qtyOf(cart, p.id)
+          return (
+            <button key={p.id} role="listitem" className={isSoldOut(p.id) ? 'shelf-tile sold' : 'shelf-tile'} onClick={() => open(i)}>
+              <span className="st-img"><img src={p.image} alt="" loading="lazy" decoding="async" />{q > 0 && <i className="st-q">{q} in cart</i>}</span>
+              <b>{p.short && p.short.length < p.name.length ? p.short : p.name}</b>
+              <small>{p.variants.map((v) => v.label).filter(Boolean).join(' · ') || ' '}</small>
+              <em>{isSoldOut(p.id) ? 'Sold out' : from(p)}</em>
+            </button>
+          )
+        })}
+      </div>
+      <div className="shelf-bar">
+        <button className="sb-arrow" onClick={() => step(-1)} disabled={idx === 0} aria-label="Previous product">‹</button>
+        <button className="sb-all" onClick={back}><span aria-hidden="true">▦</span> All {items.length} <small>· {idx + 1} of {items.length}</small></button>
+        <button className="sb-arrow" onClick={() => step(1)} disabled={idx === items.length - 1} aria-label="Next product">›</button>
+      </div>
+      <div className={`${gridClass} shelf-track`} ref={track} onScroll={onScroll}>{children}</div>
+    </div>
   )
 }
 
@@ -601,16 +674,16 @@ function Peanuts({ cart, add, open }) {
           <h2>Roasted peanuts and spreads</h2>
           <p>Real Thanamalwila peanuts, roasted and tossed in your favourite flavour. Four flavours at {fmt(550)} a 100g jar, plus two spreads made from the same peanuts.</p>
         </div>
-        <div className="pn-grid">
+        <Shelf items={PEANUTS} cart={cart} gridClass="pn-grid" label="peanuts">
           {PEANUTS.map((p) => <PeanutCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
-        </div>
+        </Shelf>
         <div className="pn-spreads-head">
           <h3>Peanut spreads</h3>
           <p>250g jars · No sugar added · Sweetened with bee honey</p>
         </div>
-        <div className="pn-grid pn-spreads">
+        <Shelf items={SPREADS} cart={cart} gridClass="pn-grid pn-spreads" label="spreads">
           {SPREADS.map((p) => <PeanutCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
-        </div>
+        </Shelf>
         <p className="pn-note">🥜 Mix and match: pick a few flavours and we'll pack them together for your order.</p>
       </div>
     </section>
@@ -626,16 +699,16 @@ function Chocolates({ cart, add, open }) {
           <h2>Christmas chocolates</h2>
           <p>Handcrafted and 100% natural, made with Lakshapana kithul and Thanamalwila peanuts. {fmt(100)} a piece, or save with a box. Perfect for your hamper.</p>
         </div>
-        <div className="pn-grid ch-grid">
+        <Shelf items={CHOCOLATES} cart={cart} gridClass="pn-grid ch-grid" label="chocolates">
           {CHOCOLATES.map((p) => <PeanutCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
-        </div>
+        </Shelf>
         <div className="pn-spreads-head">
           <h3>Gift boxes</h3>
           <p>Mixed for you · Tell us any favourites on WhatsApp</p>
         </div>
-        <div className="pn-grid pn-spreads">
+        <Shelf items={CHOCOLATE_BOXES} cart={cart} gridClass="pn-grid pn-spreads" label="chocolate_boxes">
           {CHOCOLATE_BOXES.map((p) => <PeanutCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
-        </div>
+        </Shelf>
         <p className="pn-note">⚠️ Contains peanuts · may contain traces. Store below 25 °C.</p>
       </div>
     </section>
@@ -927,9 +1000,9 @@ function FizzyCorner({ cart, add, open }) {
             <li>Naturally fermented fizz</li>
           </ul>
         </div>
-        <div className="fz-grid">
+        <Shelf items={DRINKS} cart={cart} gridClass="fz-grid" label="Ginger bug sodas" dark>
           {DRINKS.map((p) => <FizzyCard key={p.id} p={p} qty={qtyOf(cart, p.id)} onAdd={add} onOpen={open} />)}
-        </div>
+        </Shelf>
         <div className="fz-process">
           <div><b>01</b><h4>The ginger bug</h4><p>Fresh grated ginger is fed and left to ferment until it becomes a lively, bubbling starter culture.</p></div>
           <div><b>02</b><h4>Real fruit</h4><p>Pineapple, mango, pomegranate, sweet orange, watermelon and lime, pressed fresh and sweetened only with bee honey.</p></div>
