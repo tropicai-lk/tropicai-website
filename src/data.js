@@ -398,13 +398,13 @@ export const HAMPER_PRESETS = [
     blurb: 'Try it, no pressure: beli mal tea with jaggery in the morning, olu haal kiribath, meneri instead of white rice.',
     // Jaggery is 2 slabs (450g) until a 250g jaggery size is on the site.
     items: [['water-lily-rice', 2, 1], ['meneri-rice', 2, 1], ['bael-flower', 1, 1], ['kithul-jaggery', 0, 1]],
-    image: m('hampers/healthy-rehearsal.jpg'),
+    image: m('hampers/healthy-starter.jpg'),
   },
   {
     id: 'santas-sweet-box', tagline: 'For everyone with a sweet tooth.', contents: '12 Christmas chocolates · Spicy, chocolate & kithul peanuts · Peanut butter · Peanut chocolate spread · Pineapple ginger bug soda', name: "Santa's Sweet Box", emoji: '🎅',
     blurb: 'A box of 12 Christmas chocolates, three flavoured peanut jars, both spreads and a ginger bug soda.',
     items: [['choc-box-12', 0, 1], ['peanuts-spicy', 0, 1], ['peanuts-chocolate', 0, 1], ['peanuts-kithul', 0, 1], ['peanut-butter', 0, 1], ['peanut-choc-spread', 0, 1], ['soda-pineapple', 0, 1]],
-    image: m('hampers/santas-sweet-box.jpg'),
+    image: m('hampers/santas-sweet-box-2.jpg'),
   },
   {
     id: 'grand-tropicai', tagline: 'Sweet treats plus kithul from Lakshapana.', contents: "Everything in Santa's Sweet Box, plus kithul treacle 450g and kithul jaggery 450g", name: 'The Grand Tropicai Christmas', emoji: '🎄',
