@@ -378,7 +378,7 @@ const RANGES = [
   { key: 'grains', short: 'Olu haal, meneri, kurakkan', name: 'Grains', sub: 'Olu haal, meneri and kurakkan', img: './media/water-lily-rice.jpg', ar: 896 / 1060, fy: 0.3, href: '#shop', cat: 'grains' },
   { key: 'teas', short: 'Beli mal, ranawara', name: 'Herbal teas', sub: 'Beli mal, ranawara, beli pieces', img: './media/beli.jpg', ar: 896 / 1026, fy: 0.42, href: '#shop', cat: 'herbal' },
   { key: 'chocolates', short: 'Kithul, cardamom, peanut', name: 'Chocolates', sub: 'Kithul, cardamom, peanut', img: './media/chocolates/shapes.jpg', ar: 696 / 610, fy: 0.5, href: '#chocolates', feature: 'chocolates' },
-  { key: 'hampers', short: 'Ready made or your own', name: 'Gift hampers', sub: 'Ready made or your own', img: './media/hampers/ultimate-tropicai.jpg', ar: 900 / 600, fy: 0.5, href: '#hampers', feature: 'hampers' },
+  { key: 'hampers', short: 'Ready made or your own', name: 'Gift hampers', sub: 'Ready made or your own', img: './media/hampers/ultimate-tropicai-photo.jpg', ar: 454 / 470, fy: 0.45, href: '#hampers', feature: 'hampers' },
 ]
 
 // how many pieces sit on each row of the puzzle
@@ -1524,6 +1524,7 @@ function Modal({ p, section, onClose, onAdd, qty, counts = {}, onSetQty }) {
             <button className="btn primary" onClick={() => onAdd(p.id, vi)}>{building ? '🎁 Add to hamper' : v.price == null ? 'Ask about this' : 'Add to cart'}</button>
             ))}
           </div>
+          {(counts[keyOf(p.id, vi)] || 0) > 0 && <button className="btn m-done" onClick={onClose}>Done ✓</button>}
           {PROCESS_ORIGIN.includes(p.id) && (
             <div className="jump">
               <a href="#process" onClick={() => onClose()}>↓ Origin &amp; how it's made</a>

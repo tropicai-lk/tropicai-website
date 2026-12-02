@@ -41,6 +41,24 @@ export const PRODUCTS = [
     tags: ['Traditional', 'Sun dried'],
   },
   {
+    id: 'bael-flower', name: 'Beli Mal', sinhala: 'බෙලි මල්', variants: [{ label: '100g', price: 800 }, { label: '200g', price: 1500 }],
+    category: 'herbal', origin: 'Thanamalwila', image: m('beli-mal.jpg'),
+    blurb: 'Dried bael flowers from the beli tree. Brew a fragrant, calming golden tea, hot or iced.',
+    tags: ['Hand picked', 'Caffeine free'],
+  },
+  {
+    id: 'beli-pieces', name: 'Beli Pieces', sinhala: 'බෙලි පෙති', variants: [{ label: '100g', price: 350 }],
+    category: 'herbal', origin: 'Thanamalwila', image: m('beli-pieces.jpg'),
+    blurb: 'Sun dried slices of bael fruit. Simmer for a soothing, naturally sweet beli tea, a Sri Lankan favourite for the stomach.',
+    tags: ['Sun dried', 'Caffeine free'],
+  },
+  {
+    id: 'ranawara', name: 'Ranawara', sinhala: 'රණවරා', variants: [{ label: '50g', price: 400 }, { label: '100g', price: 750 }],
+    category: 'herbal', origin: 'Thanamalwila', image: m('ranawara.jpg'),
+    blurb: 'Golden avaram flowers, dried whole. Ranawara tea is a traditional village brew with a gentle, earthy sweetness.',
+    tags: ['Whole flowers', 'Caffeine free'],
+  },
+  {
     id: 'water-lily-rice', name: 'Water Lily Rice', sinhala: 'ඕලු හාල්', variants: [{ label: '1kg', price: 2200 }, { label: '500g', price: 1200 }, { label: '250g', price: 700 }],
     category: 'grains', origin: 'Thanamalwila', image: m('water-lily-rice.jpg'),
     blurb: 'Olu haal, the rare seed of the water lily, gathered from village tanks. A heritage grain prized for its nutty bite in kanda and sweets.',
@@ -57,24 +75,6 @@ export const PRODUCTS = [
     category: 'nuts', origin: 'Thanamalwila', image: m('peanuts.jpg'),
     blurb: 'Red skinned peanuts straight from Thanamalwila farms. Roast them, boil them, or blend into your own peanut butter.',
     tags: ['Farm fresh', 'Raw'],
-  },
-  {
-    id: 'beli-pieces', name: 'Beli Pieces', sinhala: 'බෙලි පෙති', variants: [{ label: '100g', price: 350 }],
-    category: 'herbal', origin: 'Thanamalwila', image: m('beli-pieces.jpg'),
-    blurb: 'Sun dried slices of bael fruit. Simmer for a soothing, naturally sweet beli tea, a Sri Lankan favourite for the stomach.',
-    tags: ['Sun dried', 'Caffeine free'],
-  },
-  {
-    id: 'bael-flower', name: 'Beli Mal', sinhala: 'බෙලි මල්', variants: [{ label: '100g', price: 800 }, { label: '200g', price: 1500 }],
-    category: 'herbal', origin: 'Thanamalwila', image: m('beli.jpg'), focus: '68% 55%',
-    blurb: 'Dried bael flowers from the beli tree. Brew a fragrant, calming golden tea, hot or iced.',
-    tags: ['Hand picked', 'Caffeine free'],
-  },
-  {
-    id: 'ranawara', name: 'Ranawara', sinhala: 'රණවරා', variants: [{ label: '50g', price: 400 }, { label: '100g', price: 750 }],
-    category: 'herbal', origin: 'Thanamalwila', image: m('ranawara.jpg'),
-    blurb: 'Golden avaram flowers, dried whole. Ranawara tea is a traditional village brew with a gentle, earthy sweetness.',
-    tags: ['Whole flowers', 'Caffeine free'],
   },
   {
     id: 'finger-millet', name: 'Kurakkan', sinhala: 'කුරක්කන්', variants: [{ label: '500g', price: 500 }],
