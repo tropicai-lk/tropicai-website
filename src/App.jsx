@@ -537,7 +537,7 @@ function Shop({ cart, add, open }) {
 // ===== Phone shelves: a small tile menu of a section's products, opening into a swipeable carousel =====
 // Desktop shows the normal grid; on phones the same cards become a carousel, so each card exists once.
 const OPEN_SHELVES = new Set()
-function Shelf({ items, cart, gridClass, label, dark = false, children }) {
+function Shelf({ items, cart = {}, gridClass, label, dark = false, menu = null, children }) {
   const [mode, setMode] = useState('menu')
   const [idx, setIdx] = useState(0)
   const wrap = useRef(null)
@@ -583,6 +583,7 @@ function Shelf({ items, cart, gridClass, label, dark = false, children }) {
   const from = (p) => { const pr = p.variants.map((v) => v.price).filter((x) => x != null); return pr.length ? (pr.length > 1 ? `from ${fmt(Math.min(...pr))}` : fmt(pr[0])) : 'Ask' }
   return (
     <div ref={wrap} className={`shelf ${mode}${dark ? ' dark' : ''}`}>
+      {menu ? <div className="shelf-custom">{menu(open)}</div> : (
       <div className="shelf-menu" role="list" aria-label={label}>
         {items.map((p, i) => {
           const q = qtyOf(cart, p.id)
@@ -596,6 +597,7 @@ function Shelf({ items, cart, gridClass, label, dark = false, children }) {
           )
         })}
       </div>
+      )}
       <div className="shelf-bar">
         <button className="sb-arrow" onClick={() => step(-1)} disabled={idx === 0} aria-label="Previous product">‹</button>
         <button className="sb-all" onClick={back}><span aria-hidden="true">▦</span> All {items.length} <small>· {idx + 1} of {items.length}</small></button>
@@ -793,11 +795,13 @@ function Hampers({ onStart, building }) {
           <button className="btn primary" onClick={() => onStart(null)}>🎁 {building ? 'Continue your hamper' : 'Start a hamper'}</button>
         </div>
       </div>
+      <Shelf items={HAMPER_PRESETS} gridClass="hm-preset-grid hm-presets-track" label="Ready made hampers" dark
+        menu={(open) => (
       <div className="hm-peek">
         <p className="hm-peek-title">Or pick one of our <b>{nPresets} ready made hampers</b> at {upTo}{pct}% off</p>
         <div className="hm-peek-row">
-          {HAMPER_PRESETS.map((h) => (
-            <a key={h.id} href={`#preset-${h.id}`} className="hm-peek-card" onClick={(e) => { e.preventDefault(); document.getElementById(`preset-${h.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
+          {HAMPER_PRESETS.map((h, i) => (
+            <a key={h.id} href={`#preset-${h.id}`} className="hm-peek-card" onClick={(e) => { e.preventDefault(); if (window.matchMedia('(max-width: 600px)').matches) open(i); else document.getElementById(`preset-${h.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
               <img src={h.image} alt="" decoding="async" />
               <span><b>{h.name}</b><small>{fmt(Math.round(presetValue(h) * (1 - presetDisc(h))))}</small></span>
             </a>
@@ -805,8 +809,7 @@ function Hampers({ onStart, building }) {
         </div>
         <span className="hm-peek-more" aria-hidden="true">See all {nPresets} below ↓</span>
       </div>
-      <div className="hm-presets">
-        <div className="hm-preset-grid">
+        )}>
           {HAMPER_PRESETS.map((h) => {
             const items = h.items.map(([id, vi, q]) => ({ p: ALL_ITEMS.find((x) => x.id === id), vi, q })).filter((x) => x.p)
             const count = items.reduce((t, x) => t + x.q, 0)
@@ -831,7 +834,8 @@ function Hampers({ onStart, building }) {
               </article>
             )
           })}
-        </div>
+      </Shelf>
+      <div className="hm-presets hm-note-wrap">
         <p className="hm-note">Add or remove anything after you start. The discount applies while everything in the ready made hamper stays in.</p>
       </div>
     </section>

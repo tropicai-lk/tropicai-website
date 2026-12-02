@@ -1394,3 +1394,26 @@ html, body { overflow-x: clip; max-width: 100%; }
 @media (max-width: 860px) { .shelf-open .to-top { transform: translateY(90px); opacity: 0; pointer-events: none; } }
 .fab { white-space: nowrap; }
 @media (max-width: 860px) { .shelf-open .fab { opacity: 0; pointer-events: none; transform: translate(-50%, 90px); transition: opacity .2s, transform .25s; } }
+
+/* ===== Hampers use the same shelf: the 4 hamper strip is the menu, the cards are the carousel ===== */
+.hampers.xmas .shelf-custom, .hampers.xmas .hm-presets-track { position: relative; z-index: 1; }
+.hampers.xmas .shelf-bar { position: sticky; z-index: 6; }
+.hm-presets-track { max-width: 1120px; margin: 56px auto 0; }
+.hm-note-wrap { margin-top: 18px !important; position: relative; z-index: 1; }
+@media (max-width: 600px) {
+  .shelf.detail > .shelf-custom { display: none; }
+  .hampers.xmas:has(.shelf.menu) .hm-note-wrap { display: none; }
+  .hampers.xmas .shelf.detail .shelf-bar { margin-top: 14px; }
+  .shelf.detail > .hm-preset-grid { padding-top: 2px !important; row-gap: 0 !important; margin-top: 0; }
+  .shelf.detail .hm-preset { scroll-margin-top: 0; }
+  .shelf.detail .hm-preset-img { aspect-ratio: 16 / 9 !important; }
+  .shelf.detail .hm-preset-img img { width: 100%; height: 100%; object-fit: cover; }
+  .shelf.detail .hm-sticker { font-size: 21px !important; padding: 10px 16px 0 !important; }
+  .shelf.detail .hm-preset-body { padding: 6px 16px 14px !important; }
+  .shelf.detail .hm-contents { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; margin-bottom: 8px; }
+  .shelf.detail .hm-tag { margin: 2px 0 4px; }
+}
+@media (max-width: 600px) {
+  .hampers.xmas .shelf.detail .shelf-bar { z-index: 6; }
+  .shelf.detail .hm-preset-img { aspect-ratio: 2 / 1 !important; }
+}
