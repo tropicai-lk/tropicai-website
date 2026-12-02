@@ -421,3 +421,46 @@ export const HAMPER_PRESETS = [
 ]
 // Ready made hampers get this discount on their own contents (box not included), while all of them stay in the hamper.
 export const PRESET_DISCOUNT = 0.05
+// Discount for one ready made hamper (the sheet can set its own %).
+export const presetDisc = (pr) => (pr && typeof pr.discount === 'number' ? pr.discount : PRESET_DISCOUNT)
+
+// The Hampers tab of the stock sheet can replace the built in list above (src/stock.js reads it).
+// Rows are turned into presets here; a row with an unknown product or size is skipped so the page never breaks.
+export const BUILT_IN_PRESETS = HAMPER_PRESETS.slice()
+const cell = (v) => String(v == null ? '' : v).trim()
+const slug = (v) => cell(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+export function presetsFromRows(rows) {
+  const out = []
+  for (const r of rows || []) {
+    const name = cell(r.name)
+    if (!name || !/^y/i.test(cell(r.show))) continue
+    const items = []
+    let bad = false
+    for (const part of cell(r.items).split(/[\n;,]+/).map((x) => x.trim()).filter(Boolean)) {
+      const [id, size, qty] = part.split('|').map((x) => x.trim())
+      const it = ALL_ITEMS.find((x) => x.id === id)
+      const vi = it ? (size ? it.variants.findIndex((v) => v.label.toLowerCase() === size.toLowerCase()) : 0) : -1
+      const q = qty ? parseInt(qty, 10) : 1
+      if (!it || vi < 0 || !(q > 0)) { bad = true; if (typeof console !== 'undefined') console.warn('[hampers sheet] skipped', name, 'unknown item:', part); break }
+      items.push([id, vi, q])
+    }
+    if (bad || !items.length) continue
+    const photo = cell(r.photo)
+    const image = !photo ? m('hamper-sample.jpg') : /^https?:/.test(photo) ? photo : m('hampers/' + (/\.[a-z]{3,4}$/i.test(photo) ? photo : photo + '.jpg'))
+    const box = HAMPER_BOXES.find((b) => b.id === slug(r.box) || b.name.toLowerCase() === cell(r.box).toLowerCase())
+    const pct = parseFloat(cell(r.discount).replace('%', ''))
+    const contents = cell(r.contents)
+    out.push({
+      id: slug(r.id) || slug(name), name, emoji: cell(r.emoji) || '🎁', tagline: cell(r.tagline), contents,
+      blurb: contents || cell(r.tagline), items, image,
+      box: box ? box.id : undefined, discount: Number.isFinite(pct) ? Math.max(0, Math.min(pct, 90)) / 100 : undefined,
+      order: parseFloat(cell(r.order)) || 999,
+    })
+  }
+  return out.sort((a, b) => a.order - b.order)
+}
+// Replace the list in place, so every import sees the new hampers. An empty or broken sheet keeps the built in list.
+export function setLivePresets(list) {
+  const next = list && list.length ? list : BUILT_IN_PRESETS
+  HAMPER_PRESETS.splice(0, HAMPER_PRESETS.length, ...next)
+}

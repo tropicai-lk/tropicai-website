@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { FAQ_GROUPS } from './faq.js'
 import { productUrl, COLLECTIONS } from './slugs.js'
-import { loadSoldOut } from './stock.js'
-import { CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, MIN_BOX_PRICE, PRESET_DISCOUNT, isSoldOut, isSizeSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
+import { loadSoldOut, loadHamperRows } from './stock.js'
+import { presetDisc, presetsFromRows, setLivePresets, CATEGORIES, PRODUCTS, MORE_PRODUCTS, ALL_ITEMS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, BENEFITS, LABELS, DRINKS, PEANUTS, SPREADS, CHOCOLATES, CHOCOLATE_BOXES, SOCIAL, GOOD_MARKET_URL, REVIEW_URL, HAMPER_BOXES, HAMPER_PRESETS, MIN_BOX_PRICE, PRESET_DISCOUNT, isSoldOut, isSizeSoldOut, setLiveSoldOut, fmt, fmtPrice } from './data.js'
 
 // Products whose origin story is told in the kithul process section (video + steps).
 const PROCESS_ORIGIN = ['kithul-jaggery', 'kithul-treacle']
@@ -543,14 +543,17 @@ function Snowfall() {
 
 // Small animated characters that peek over each ready made hamper card.
 function Hampers({ onStart, building }) {
-  const pct = Math.round(PRESET_DISCOUNT * 100)
+  const pcts = HAMPER_PRESETS.map((h) => Math.round(presetDisc(h) * 100))
+  const pct = Math.max(0, ...pcts)
+  const upTo = new Set(pcts).size > 1 ? 'up to ' : ''
+  const nPresets = HAMPER_PRESETS.length
   return (
     <section className="hampers xmas" id="hampers">
       <div className="xmas-lights" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 7) * 0.45}s` }} />)}</div>
       <div className="hm-head">
         <p className="eyebrow">✦ Christmas gifting ✦</p>
         <h2>Christmas hampers</h2>
-        <p>Healthy and festive, in one box. Pick a ready made hamper at <b>{pct}% off</b>, or build your own.</p>
+        <p>Healthy and festive, in one box. Pick a ready made hamper at <b>{upTo}{pct}% off</b>, or build your own.</p>
       </div>
       <div className="hm-diy">
         <div className="hm-art" aria-hidden="true">
@@ -569,16 +572,16 @@ function Hampers({ onStart, building }) {
         </div>
       </div>
       <div className="hm-peek">
-        <p className="hm-peek-title">Or pick one of our <b>4 ready made hampers</b> at {pct}% off</p>
+        <p className="hm-peek-title">Or pick one of our <b>{nPresets} ready made hampers</b> at {upTo}{pct}% off</p>
         <div className="hm-peek-row">
           {HAMPER_PRESETS.map((h) => (
             <a key={h.id} href={`#preset-${h.id}`} className="hm-peek-card" onClick={(e) => { e.preventDefault(); document.getElementById(`preset-${h.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
               <img src={h.image} alt="" decoding="async" />
-              <span><b>{h.name}</b><small>{fmt(Math.round(presetValue(h) * (1 - PRESET_DISCOUNT)))}</small></span>
+              <span><b>{h.name}</b><small>{fmt(Math.round(presetValue(h) * (1 - presetDisc(h))))}</small></span>
             </a>
           ))}
         </div>
-        <span className="hm-peek-more" aria-hidden="true">See all 4 below ↓</span>
+        <span className="hm-peek-more" aria-hidden="true">See all {nPresets} below ↓</span>
       </div>
       <div className="hm-presets">
         <div className="hm-preset-grid">
@@ -586,7 +589,8 @@ function Hampers({ onStart, building }) {
             const items = h.items.map(([id, vi, q]) => ({ p: ALL_ITEMS.find((x) => x.id === id), vi, q })).filter((x) => x.p)
             const count = items.reduce((t, x) => t + x.q, 0)
             const total = presetValue(h)
-            const off = Math.round(total * (1 - PRESET_DISCOUNT))
+            const off = Math.round(total * (1 - presetDisc(h)))
+            const hp = Math.round(presetDisc(h) * 100)
             return (
               <article key={h.id} id={`preset-${h.id}`} className="hm-preset">
                 <div className="hm-preset-media">
@@ -598,7 +602,7 @@ function Hampers({ onStart, building }) {
                   <p className="hm-tag">{h.tagline}</p>
                   <p className="hm-contents">{h.contents}</p>
                   <div className="hm-preset-foot">
-                    <div className="hm-price"><span className="hm-was"><s>{fmt(total)}</s><em>{pct}% off</em></span><strong>{fmt(off)}</strong><small>+ box from {fmt(MIN_BOX_PRICE)}</small></div>
+                    <div className="hm-price"><span className="hm-was"><s>{fmt(total)}</s><em>{hp}% off</em></span><strong>{fmt(off)}</strong><small>{h.box ? `+ ${boxOf(h).name.toLowerCase()} ${fmt(boxOf(h).price)}` : `+ box from ${fmt(MIN_BOX_PRICE)}`}</small></div>
                     <button className="btn small primary" onClick={() => onStart(h.id)}>Start with this</button>
                   </div>
                 </div>
@@ -606,7 +610,7 @@ function Hampers({ onStart, building }) {
             )
           })}
         </div>
-        <p className="hm-note">Add or remove anything after you start. The {pct}% applies while everything in the ready made hamper stays in.</p>
+        <p className="hm-note">Add or remove anything after you start. The discount applies while everything in the ready made hamper stays in.</p>
       </div>
     </section>
   )
@@ -631,7 +635,7 @@ const presetDiscount = (h) => {
   const pr = h && presetOf(h)
   if (!pr) return 0
   const all = pr.items.every(([id, vi, q]) => (h.items[keyOf(id, vi)] || 0) >= q)
-  return all ? Math.round(presetValue(pr) * PRESET_DISCOUNT) : 0
+  return all ? Math.round(presetValue(pr) * presetDisc(pr)) : 0
 }
 const hamperTotal = (h) => hamperItemsTotal(h) - presetDiscount(h) + (boxOf(h).price || 0)
 
@@ -704,11 +708,11 @@ function HamperDrawer({ open, draft, setDraft, onClose, onFinish, onDiscard }) {
           </div>
           {draft.presetId && (presetDiscount(draft) > 0 ? (
             <div className="sub hd-boxline hd-disc">
-              <span>{Math.round(PRESET_DISCOUNT * 100)}% ready made hamper discount</span>
+              <span>{Math.round(presetDisc(presetOf(draft)) * 100)}% ready made hamper discount</span>
               <strong>−{fmt(presetDiscount(draft))}</strong>
             </div>
           ) : (
-            <p className="hd-lost">Add back everything from {draft.preset} to get {Math.round(PRESET_DISCOUNT * 100)}% off.</p>
+            <p className="hd-lost">Add back everything from {draft.preset} to get {Math.round(presetDisc(presetOf(draft)) * 100)}% off.</p>
           ))}
           <div className="sub hd-boxline">
             <span>{boxOf(draft).name}</span>
@@ -1239,7 +1243,7 @@ function CartDrawer({ open, onClose, cart, setQty, clear, hampers = [], onEditHa
                     <span className="ph hamper-ph" aria-hidden="true">🎁</span>
                     <div className="line-info">
                       <strong>Hamper {i + 1}{h.preset ? `: ${h.preset}` : ''}{h.to ? ` for ${h.to}` : ''}</strong>
-                      <small>{boxOf(h).name} ({fmt(boxOf(h).price)}) · {hamperCount(h)} items{presetDiscount(h) ? ` · ${Math.round(PRESET_DISCOUNT * 100)}% off` : ''}</small>
+                      <small>{boxOf(h).name} ({fmt(boxOf(h).price)}) · {hamperCount(h)} items{presetDiscount(h) ? ` · ${Math.round(presetDisc(presetOf(h)) * 100)}% off` : ''}</small>
                       <ul className="hamper-contents">{hamperLines(h).map((l) => <li key={l.key}>{l.qty} × {l.item.name} ({l.v.label})</li>)}</ul>
                       {h.note && <small className="hamper-note">“{h.note}”</small>}
                       <div className="qty">
@@ -1357,6 +1361,13 @@ export default function App() {
       if (!Array.isArray(ids)) return
       setLiveSoldOut(ids); saveJSON('tropicai_soldout_v1', ids); setStockTick((n) => n + 1)
     })
+    // Ready made hampers from the Hampers tab: last known version first, then the live sheet.
+    const cachedRows = loadJSON('tropicai_hamper_rows_v1', null)
+    if (Array.isArray(cachedRows)) { setLivePresets(presetsFromRows(cachedRows)); setStockTick((n) => n + 1) }
+    loadHamperRows().then((rows) => {
+      if (!Array.isArray(rows)) return
+      setLivePresets(presetsFromRows(rows)); saveJSON('tropicai_hamper_rows_v1', rows); setStockTick((n) => n + 1)
+    })
   }, [])
   useEffect(() => { setHampers(loadJSON(HAMPER_KEY, [])); setDraft(loadJSON(DRAFT_KEY, null)) }, [])
   useEffect(() => { if (loaded.current) saveJSON(HAMPER_KEY, hampers) }, [hampers])
@@ -1367,7 +1378,7 @@ export default function App() {
     if (draft && !preset) { setHamperOpen(true); return }
     const items = {}
     if (preset) preset.items.forEach(([id, vi, q]) => { if (!isSizeSoldOut(id, vi)) items[keyOf(id, vi)] = q })
-    setDraft({ uid: Date.now().toString(36), items, box: HAMPER_BOXES[0].id, to: '', note: '', preset: preset ? preset.name : '', presetId: preset ? preset.id : '' })
+    setDraft({ uid: Date.now().toString(36), items, box: (preset && preset.box) || HAMPER_BOXES[0].id, to: '', note: '', preset: preset ? preset.name : '', presetId: preset ? preset.id : '' })
     setBoxNotice(preset ? 'preset' : 'new')
     if (preset) setHamperOpen(true)
   }

@@ -37,3 +37,35 @@ export async function loadSoldOut() {
   try { return await viaJsonp() } catch { /* fall through */ }
   try { return await viaCsv() } catch { return null }
 }
+
+// Reads the "Hampers" tab: one row per ready made hamper, columns found by their header names.
+const HEADERS = { show: 'show', order: 'order', id: 'id', name: 'name', emoji: 'emoji', tagline: 'tagline', contents: 'contents', items: 'items', box: 'box', photo: 'photo', discount: 'discount' }
+const keyOfHeader = (label) => {
+  const l = String(label || '').toLowerCase()
+  return Object.keys(HEADERS).find((k) => l.startsWith(HEADERS[k])) || null
+}
+export function loadHamperRows(timeout = 6000) {
+  if (!STOCK_SHEET_ID || typeof window === 'undefined') return Promise.resolve(null)
+  return new Promise((resolve) => {
+    const cb = '__tropicaiHampers' + Date.now()
+    const s = document.createElement('script')
+    const done = (v) => { clearTimeout(t); delete window[cb]; s.remove(); resolve(v) }
+    const t = setTimeout(() => done(null), timeout)
+    window[cb] = (res) => {
+      try {
+        if (!res || res.status === 'error' || !res.table) return done(null)
+        const keys = (res.table.cols || []).map((c) => keyOfHeader(c.label))
+        if (!keys.includes('name') || !keys.includes('items')) return done(null)
+        const rows = (res.table.rows || []).map((r) => {
+          const o = {}
+          ;(r.c || []).forEach((c, i) => { if (keys[i] && c) o[keys[i]] = c.v == null ? (c.f || '') : c.v })
+          return o
+        })
+        done(rows)
+      } catch { done(null) }
+    }
+    s.src = `${BASE}?tqx=out:json;responseHandler:${cb}&sheet=Hampers&headers=1&_=${Date.now()}`
+    s.onerror = () => done(null)
+    document.head.appendChild(s)
+  })
+}
