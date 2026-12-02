@@ -1484,3 +1484,13 @@ html, body { overflow-x: clip; max-width: 100%; }
   .bn-puzzle .pz { height: auto; max-width: 560px; margin: 0 auto; }
 }
 @media (max-width: 360px) { .bn-all .bn-line { display: none; } }
+/* puzzle slide: no text, the puzzle takes the whole slide */
+.bn-all .bn-inner { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); padding: 22px clamp(70px, 6vw, 90px) 64px; gap: 0; align-items: stretch; }
+.pz-box { position: relative; width: 100%; height: 100%; min-height: 0; }
+.pz-box .pz { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+.pz-sub { font-weight: 600; }
+@media (max-width: 900px) {
+  .bn-all .bn-inner { padding: 12px 12px 84px; }
+}
+.pz-label { pointer-events: none; }
+.pz:not(.go) .pz-label { opacity: 0; }

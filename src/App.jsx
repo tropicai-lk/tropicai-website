@@ -359,12 +359,12 @@ function useSlides() {
 
 // ===== Landing puzzle: every Tropicai range as one jigsaw that assembles piece by piece =====
 const RANGES = [
-  { key: 'kithul', name: 'Kithul', sub: 'Treacle, jaggery and flour', img: './media/kithul-treacle.jpg', href: '#shop', cat: 'kithul', pos: '50% 40%' },
-  { key: 'drinks', name: 'Fizzy drinks', sub: 'Ginger bug sodas', img: './media/fizzy/banner-fizzy.jpg', href: '#fizzy', feature: 'sodas', pos: '50% 45%' },
-  { key: 'peanuts', name: 'Peanuts', sub: 'Flavoured, butter and spreads', img: './media/peanuts/banner-peanuts.jpg', href: '#peanuts', pos: '50% 50%' },
-  { key: 'grains', name: 'Grains', sub: 'Rice, millet, legumes, teas', img: './media/water-lily-rice.jpg', href: '#shop', cat: 'grains', pos: '50% 50%' },
-  { key: 'chocolates', name: 'Chocolates', sub: 'Kithul, cardamom, peanut', img: './media/chocolates/shapes.jpg', href: '#chocolates', feature: 'chocolates', pos: '50% 50%' },
-  { key: 'hampers', name: 'Gift hampers', sub: 'Ready made or your own', img: './media/hampers/ultimate-tropicai.jpg', href: '#hampers', feature: 'hampers', pos: '50% 50%' },
+  { key: 'kithul', short: 'Treacle, jaggery, flour', name: 'Kithul', sub: 'Treacle, jaggery and flour', img: './media/kithul-treacle.jpg', href: '#shop', cat: 'kithul', pos: '50% 40%' },
+  { key: 'drinks', short: 'Ginger bug sodas', name: 'Fizzy drinks', sub: 'Ginger bug sodas', img: './media/fizzy/banner-fizzy.jpg', href: '#fizzy', feature: 'sodas', pos: '50% 45%' },
+  { key: 'peanuts', short: 'Flavoured and spreads', name: 'Peanuts', sub: 'Flavoured, butter and spreads', img: './media/peanuts/banner-peanuts.jpg', href: '#peanuts', pos: '50% 50%' },
+  { key: 'grains', short: 'Rice, millet, legumes', name: 'Grains', sub: 'Rice, millet, legumes, teas', img: './media/water-lily-rice.jpg', href: '#shop', cat: 'grains', pos: '50% 50%' },
+  { key: 'chocolates', short: 'Kithul, cardamom, peanut', name: 'Chocolates', sub: 'Kithul, cardamom, peanut', img: './media/chocolates/shapes.jpg', href: '#chocolates', feature: 'chocolates', pos: '50% 50%' },
+  { key: 'hampers', short: 'Ready made or your own', name: 'Gift hampers', sub: 'Ready made or your own', img: './media/hampers/ultimate-tropicai.jpg', href: '#hampers', feature: 'hampers', pos: '50% 50%' },
 ]
 
 // One jigsaw edge from a to b. s = +1 / -1 picks which side the knob sits on, 0 is a straight border.
@@ -411,62 +411,82 @@ function pickShopCategory(cat) {
 }
 
 function RangePuzzle({ run }) {
-  const [phone, setPhone] = useState(false)
+  const box = useRef(null)
+  const [size, setSize] = useState({ w: 1200, h: 480, phone: false })
   const [go, setGo] = useState(false)
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 900px)')
-    const f = () => setPhone(mq.matches)
-    f(); mq.addEventListener ? mq.addEventListener('change', f) : mq.addListener(f)
-    return () => (mq.removeEventListener ? mq.removeEventListener('change', f) : mq.removeListener(f))
+    const el = box.current
+    const measure = () => {
+      const r = el.getBoundingClientRect()
+      const phone = window.innerWidth <= 900
+      // on phones keep the whole puzzle above the fold on the first screen
+      const fold = window.innerHeight - (r.top + window.scrollY) - 14
+      const h = Math.round(phone ? Math.max(320, Math.min(r.height, fold)) : r.height)
+      setSize((o) => (o.w === Math.round(r.width) && o.h === h && o.phone === phone ? o : { w: Math.round(r.width), h, phone }))
+    }
+    measure()
+    const ro = new ResizeObserver(measure); ro.observe(el)
+    return () => ro.disconnect()
   }, [])
-  useEffect(() => { setGo(false); const t = requestAnimationFrame(() => requestAnimationFrame(() => setGo(true))); return () => cancelAnimationFrame(t) }, [run, phone])
+  useEffect(() => { setGo(false); const t = requestAnimationFrame(() => requestAnimationFrame(() => setGo(true))); return () => cancelAnimationFrame(t) }, [run, size.phone])
+  const { w: W, h: H, phone } = size
   const list = RANGES.filter((r) => !r.feature || FEATURES[r.feature])
-  const cols = list.length <= 4 ? 2 : 3
-  const W = 1200, H = Math.ceil(list.length / cols) * (phone ? 390 : 380)
+  const cols = phone || list.length <= 4 ? 2 : 3
   const pieces = pzLayout(list.length, cols, W, H)
   const id = phone ? 'pzm' : 'pzd'
-  const fs = phone ? 58 : 38, fs2 = phone ? 0 : 19
+  const fs = phone ? 19 : 28, fs2 = phone ? 11.5 : 14.5
+  const cell = (k) => pieces[k]
   return (
-    <svg className={`pz${go ? ' go' : ''}`} viewBox={`-12 -12 ${W + 24} ${H + 24}`} preserveAspectRatio="xMidYMid meet" role="list" aria-label="Everything Tropicai makes">
-      <defs>
-        {pieces.map((pc, k) => <clipPath key={k} id={`${id}c${k}`}><path d={pc.d} /></clipPath>)}
-        <linearGradient id={`${id}scrim`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.45" stopColor="#1d1007" stopOpacity="0" />
-          <stop offset="1" stopColor="#1d1007" stopOpacity="0.78" />
-        </linearGradient>
-        <linearGradient id={`${id}sheen`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff6dc" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <clipPath id={`${id}frame`}><rect x="0" y="0" width={W} height={H} rx="22" /></clipPath>
-      </defs>
-      <g clipPath={`url(#${id}frame)`}>
-        {list.map((r, k) => {
-          const pc = pieces[k], cx = (pc.x0 + pc.x1) / 2 - W / 2, cy = (pc.y0 + pc.y1) / 2 - H / 2
-          const len = Math.hypot(cx, cy) || 1, push = phone ? 230 : 190
-          const style = { '--i': k, '--fx': `${((cx / len) * push).toFixed(0)}px`, '--fy': `${((cy / len) * push + (k % 2 ? 40 : -30)).toFixed(0)}px`, '--fr': `${[-9, 7, -6, 10, -8, 6][k % 6]}deg` }
-          const [px, py] = r.pos.split(' ').map((v) => parseFloat(v) / 100)
-          return (
-            <a key={r.key} href={r.href} className="pz-piece" style={style} role="listitem" aria-label={`${r.name}: ${r.sub}`} onClick={() => pickShopCategory(r.cat)}>
-              <g clipPath={`url(#${id}c${k})`}>
-                <rect x={pc.x0 - pc.pad} y={pc.y0 - pc.pad} width={pc.x1 - pc.x0 + 2 * pc.pad} height={pc.y1 - pc.y0 + 2 * pc.pad} fill="#e9dcc3" />
-                <image href={r.img} x={pc.x0 - pc.pad} y={pc.y0 - pc.pad} width={pc.x1 - pc.x0 + 2 * pc.pad} height={pc.y1 - pc.y0 + 2 * pc.pad}
-                  preserveAspectRatio={`x${px < 0.34 ? 'Min' : px > 0.66 ? 'Max' : 'Mid'}Y${py < 0.34 ? 'Min' : py > 0.66 ? 'Max' : 'Mid'} slice`} />
-                <rect className="pz-scrim" x={pc.x0 - pc.pad} y={pc.y0 - pc.pad} width={pc.x1 - pc.x0 + 2 * pc.pad} height={pc.y1 - pc.y0 + 2 * pc.pad} fill={`url(#${id}scrim)`} />
+    <div className="pz-box" ref={box}>
+      <svg className={`pz${go ? ' go' : ''}`} width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="list" aria-label="Everything Tropicai makes: kithul, fizzy drinks, peanuts, grains, chocolates and gift hampers">
+        <defs>
+          {pieces.map((pc, k) => <clipPath key={k} id={`${id}c${k}`}><path d={pc.d} /></clipPath>)}
+          <linearGradient id={`${id}scrim`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0.5" stopColor="#1d1007" stopOpacity="0" />
+            <stop offset="1" stopColor="#1d1007" stopOpacity="0.72" />
+          </linearGradient>
+          <linearGradient id={`${id}sheen`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#fff6dc" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id={`${id}frame`}><rect x="0" y="0" width={W} height={H} rx="20" /></clipPath>
+        </defs>
+        <g clipPath={`url(#${id}frame)`}>
+          {list.map((r, k) => {
+            const pc = cell(k), cx = (pc.x0 + pc.x1) / 2 - W / 2, cy = (pc.y0 + pc.y1) / 2 - H / 2
+            const len = Math.hypot(cx, cy) || 1, push = Math.min(W, H) * 0.42
+            const style = { '--i': k, '--fx': `${((cx / len) * push).toFixed(0)}px`, '--fy': `${((cy / len) * push + (k % 2 ? 30 : -24)).toFixed(0)}px`, '--fr': `${[-8, 6, -5, 9, -7, 5][k % 6]}deg` }
+            // the knobs show the picture of the piece they fit into, so every photo stays a clean rectangle
+            const near = list.map((q, j) => ({ q, c: cell(j) })).filter(({ c }) => c.x0 < pc.x1 + pc.pad && c.x1 > pc.x0 - pc.pad && c.y0 < pc.y1 + pc.pad && c.y1 > pc.y0 - pc.pad)
+            return (
+              <a key={r.key} href={r.href} className="pz-piece" style={style} role="listitem" aria-label={`${r.name}: ${r.sub}`} onClick={() => pickShopCategory(r.cat)}>
+                <g clipPath={`url(#${id}c${k})`}>
+                  {near.map(({ q, c }) => (
+                    <g key={q.key}>
+                      <image href={q.img} x={c.x0} y={c.y0} width={c.x1 - c.x0} height={c.y1 - c.y0} preserveAspectRatio={`${q.align || 'xMidYMid'} slice`} />
+                      <rect className="pz-scrim" x={c.x0} y={c.y0} width={c.x1 - c.x0} height={c.y1 - c.y0} fill={`url(#${id}scrim)`} />
+                    </g>
+                  ))}
+                </g>
+                <path className="pz-seam" d={pc.d} />
+              </a>
+            )
+          })}
+          {list.map((r, k) => {
+            const pc = cell(k)
+            return (
+              <g key={r.key} className="pz-label" style={{ '--i': k }} aria-hidden="true">
+                <text x={pc.x0 + (phone ? 14 : 24)} y={pc.y1 - (phone ? 14 + fs2 + 6 : 24 + fs2 + 8)} className="pz-name" fontSize={fs}>{r.name}</text>
+                <text x={pc.x0 + (phone ? 14 : 25)} y={pc.y1 - (phone ? 14 : 24)} className="pz-sub" fontSize={fs2}>{phone ? r.short : r.sub}</text>
               </g>
-              <path className="pz-seam" d={pc.d} />
-              <g className="pz-label">
-                <text x={pc.x0 + (phone ? 22 : 26)} y={pc.y1 - (phone ? 26 : 30 + fs2 + 8)} className="pz-name" fontSize={fs}>{phone ? r.name.replace('Gift hampers', 'Hampers').replace('Fizzy drinks', 'Drinks') : r.name}</text>
-                {!phone && <text x={pc.x0 + 27} y={pc.y1 - 30} className="pz-sub" fontSize={fs2}>{r.sub}</text>}
-              </g>
-            </a>
-          )
-        })}
-        <rect className="pz-sheen" x={-W * 0.5} y="0" width={W * 0.35} height={H} fill={`url(#${id}sheen)`} style={{ '--n': list.length, '--w': `${W * 1.6}px` }} />
-      </g>
-      <rect className="pz-frame" x="0" y="0" width={W} height={H} rx="22" />
-    </svg>
+            )
+          })}
+          <rect className="pz-sheen" x={-W * 0.5} y="0" width={W * 0.35} height={H} fill={`url(#${id}sheen)`} style={{ '--w': `${W * 1.6}px` }} />
+        </g>
+        <rect className="pz-frame" x="1" y="1" width={W - 2} height={H - 2} rx="20" />
+      </svg>
+    </div>
   )
 }
 
@@ -503,15 +523,15 @@ function Banner() {
             onClickCapture={(e) => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false } }}>
             {s.kind === 'fizzy' && <Droplets count={60} seed={5} />}
             <div className="bn-inner">
-              <div className="bn-text">
+              {s.kind !== 'all' && <div className="bn-text">
                 <p className="bn-kicker">{s.kicker}</p>
                 <h2>{s.title}</h2>
                 <p className="bn-line">{s.tagline}</p>
                 <div className="bn-foot">
                   <span className="btn bn-btn">{s.cta} →</span>
                 </div>
-              </div>
-              {s.kind === 'all' ? <div className="bn-tiles bn-puzzle"><RangePuzzle run={k === i ? runs : -1} /></div> : <div className={`bn-tiles t${s.tiles.length}`}>
+              </div>}
+              {s.kind === 'all' ? <RangePuzzle run={k === i ? runs : -1} /> : <div className={`bn-tiles t${s.tiles.length}`}>
                 {s.tiles.map((t, j) => (
                   <div key={j} className="bn-tile" style={{ '--d': `${j * 70}ms` }}>
                     {seen.has(k) && <img src={t.src} alt="" decoding="async" fetchPriority={k === 0 && j === 0 ? 'high' : undefined} style={{ objectPosition: t.focus || 'center' }} />}
